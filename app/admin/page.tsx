@@ -7,8 +7,8 @@ import { fmtDateTime, fmtInt } from '../../lib/format';
 
 export const dynamic = 'force-dynamic';
 
-export default function Admin() {
-  const user = getCurrentUser();
+export default async function Admin() {
+  const user = await getCurrentUser();
   if (!user || !canManageSettings(user)) return <div className="card"><h3>Không có quyền truy cập</h3></div>;
   const snap = getSnapshot();
   const audit = listAudit().slice(0, 100);
