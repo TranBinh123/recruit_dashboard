@@ -28,7 +28,7 @@ export default async function HrData({ searchParams }: { searchParams: Promise<R
   const page = Math.max(1, Number(one(sp.page) ?? 1) || 1);
   const today = startOfDay(new Date());
 
-  const scoped = scopeCandidates(user, getSnapshot().candidates);
+  const scoped = scopeCandidates(user, (await getSnapshot()).candidates);
   let list = scoped.filter((c) => (object ? c.object === object : true));
   if (dept) list = list.filter((c) => c.department === dept);
   if (q) {

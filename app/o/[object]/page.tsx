@@ -24,7 +24,7 @@ export default async function ObjectDashboard({ params, searchParams }: { params
   const object = objectFromSlug(slug);
   if (!object) notFound();
   const color = OBJECT_COLORS[object];
-  const snap = getSnapshot();
+  const snap = await getSnapshot();
   const today = startOfDay(new Date());
 
   const scoped = scopeCandidates(user, snap.candidates).filter((c) => c.object === object);

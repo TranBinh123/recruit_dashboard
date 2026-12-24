@@ -4,13 +4,14 @@ import { getSnapshot } from '../../lib/store';
 import { ALERT_DEFAULTS } from '../../lib/domain';
 import { listAudit } from '../../lib/audit';
 import { fmtDateTime, fmtInt } from '../../lib/format';
+import { SyncButton } from '../../components/SyncButton';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Admin() {
   const user = await getCurrentUser();
   if (!user || !canManageSettings(user)) return <div className="card"><h3>Không có quyền truy cập</h3></div>;
-  const snap = getSnapshot();
+  const snap = await getSnapshot();
   const audit = listAudit().slice(0, 100);
   return (
     <div>
@@ -19,10 +20,16 @@ export default async function Admin() {
         <section className="card">
           <h3>Đồng bộ Google Sheet</h3>
           <p className="hint">Nút đồng bộ sẽ kích hoạt khi nối Google Sheets API (cần service account và quyền đọc tab Data).</p>
-          <p>Lần đồng bộ gần nhất: <strong>{fmtDateTime(snap.syncedAt)}</strong></p>
+          <p>Lần đồng bộ gần nhất: <strong>{fmtDateTime(snap.syncedAt)}</strong>{snap.syncedBy ? ` (bởi ${snap.syncedBy})` : ''}</p>
           <p>Số dòng ứng viên: <strong>{fmtInt(snap.candidates.length)}</strong></p>
           <p>Lỗi chất lượng dữ liệu: <strong>{fmtInt(snap.issues.length)}</strong></p>
-          <button className="btn" disabled>Đồng bộ ngay (chưa kết nối)</button>
+          <SyncButton />
+          {snap.issues.length > 0 && (
+            <details style={{ marginTop: 10 }}>
+              <summary>Xem lỗi dữ liệu ({fmtInt(snap.issues.length)})</summary>
+              <ul style={{ fontSize: 13 }}>{snap.issues.slice(0, 50).map((x, i) => <li key={i}>{x}</li>)}</ul>
+            </details>
+          )}
         </section>
         <section className="card">
           <h3>Ngưỡng cảnh báo trễ</h3>

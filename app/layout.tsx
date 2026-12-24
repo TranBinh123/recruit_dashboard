@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const user = await getCurrentUser();
-  const snap = getSnapshot();
+  const snap = await getSnapshot();
   return (
     <html lang="vi">
       <body>
