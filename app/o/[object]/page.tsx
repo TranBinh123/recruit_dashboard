@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
 export default async function ObjectDashboard({ params, searchParams }: { params: Promise<{ object: string }>; searchParams: Promise<Raw> }) {
   const { object: slug } = await params;
   const sp = await searchParams;
-  const user = getCurrentUser();
+  const user = await getCurrentUser();
   if (!user) return <div className="card"><h3>Chưa đăng nhập</h3><p>Cần cấu hình Google OAuth để xem dữ liệu.</p></div>;
 
   const object = objectFromSlug(slug);

@@ -17,7 +17,7 @@ const PAGE_SIZE = 50;
 
 export default async function HrData({ searchParams }: { searchParams: Promise<Raw> }) {
   const sp = await searchParams;
-  const user = getCurrentUser();
+  const user = await getCurrentUser();
   if (!user) return <div className="card"><h3>Chưa đăng nhập</h3></div>;
 
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() || undefined;

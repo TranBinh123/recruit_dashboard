@@ -1,8 +1,18 @@
+import { signIn } from '../../auth';
+
 export default function Login() {
   return (
-    <div className="card" style={{ maxWidth: 480, margin: '40px auto' }}>
-      <h3>Đăng nhập</h3>
-      <p>Đăng nhập bằng Google (chỉ email đã được Admin duyệt) chưa được cấu hình. Cần Google OAuth client ID/secret và danh sách người dùng trong Postgres.</p>
+    <div className="card" style={{ maxWidth: 420, margin: '40px auto' }}>
+      <h3>Đăng nhập TalentFlow</h3>
+      <p className="hint">Chỉ tài khoản Google đã được Admin duyệt mới vào được.</p>
+      <form
+        action={async () => {
+          'use server';
+          await signIn('google', { redirectTo: '/' });
+        }}
+      >
+        <button className="btn" type="submit">Đăng nhập bằng Google</button>
+      </form>
     </div>
   );
 }

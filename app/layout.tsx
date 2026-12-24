@@ -10,8 +10,8 @@ import { getSnapshot } from '../lib/store';
 export const metadata = { title: 'TalentFlow · Tình hình tuyển dụng' };
 export const dynamic = 'force-dynamic';
 
-export default function RootLayout({ children }: { children: ReactNode }) {
-  const user = getCurrentUser();
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const user = await getCurrentUser();
   const snap = getSnapshot();
   return (
     <html lang="vi">
