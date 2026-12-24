@@ -6,6 +6,7 @@ import { listUsers } from '../../lib/users';
 import { getAlertSettings } from '../../lib/settings';
 import { fmtDateTime, fmtInt } from '../../lib/format';
 import { SyncButton } from '../../components/SyncButton';
+import { ActionForm, PendingButton } from '../../components/ActionForm';
 import { saveUserAction, saveAlertsAction, deleteUserAction } from './actions';
 import { OBJECT_LABELS } from '../../lib/domain';
 
@@ -21,7 +22,7 @@ function UserForm({ email, role, departments, active, known, isNew }: {
   email?: string; role: string; departments: string[]; active: boolean; known: string[]; isNew?: boolean;
 }) {
   return (
-    <form action={saveUserAction} className="user-form">
+    <ActionForm action={saveUserAction} className="user-form">
       <label>Email
         <input name="email" type="email" defaultValue={email ?? ''} readOnly={!isNew} required placeholder="ten@congty.com" />
       </label>
@@ -47,8 +48,8 @@ function UserForm({ email, role, departments, active, known, isNew }: {
         <input type="checkbox" name="active" defaultChecked={active} />
         <span>Đang hoạt động (cho phép đăng nhập)</span>
       </label>
-      <button className="btn" type="submit">{isNew ? 'Thêm người dùng' : 'Lưu thay đổi'}</button>
-    </form>
+      <PendingButton label={isNew ? 'Thêm người dùng' : 'Lưu thay đổi'} pendingLabel="Đang lưu..." />
+    </ActionForm>
   );
 }
 
@@ -60,9 +61,9 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
   const msg = Array.isArray(sp.msg) ? sp.msg[0] : sp.msg;
   const msgOk = (Array.isArray(sp.ok) ? sp.ok[0] : sp.ok) === '1';
 
-  const snap = await getSnapshot();
+  // Tải song song để giảm thời gian chờ (mỗi truy vấn là một lượt gọi tới database).
+  const [snap, users, alerts, audit] = await Promise.all([getSnapshot(), listUsers(), getAlertSettings(), listAudit()]);
   const known = [...new Set(snap.candidates.map((c) => c.department).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
-  const [users, alerts, audit] = await Promise.all([listUsers(), getAlertSettings(), listAudit()]);
 
   return (
     <div>
@@ -88,7 +89,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
         <section className="card">
           <h3>Ngưỡng cảnh báo trễ</h3>
           <p className="hint">Dùng để đánh dấu hồ sơ trễ trên dashboard và trang HR Data.</p>
-          <form action={saveAlertsAction} className="alert-form">
+          <ActionForm action={saveAlertsAction} className="alert-form">
             <label>Phỏng vấn (ngày kể từ ngày nhận HS)
               <input name="interviewDays" type="number" min={1} max={60} defaultValue={alerts.interviewDays} required />
             </label>
@@ -98,8 +99,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
             <label>Trình (ngày làm việc kể từ ngày nhận BB)
               <input name="submitWorkdays" type="number" min={0} max={30} defaultValue={alerts.submitWorkdays} required />
             </label>
-            <button className="btn" type="submit">Lưu ngưỡng</button>
-          </form>
+            <PendingButton label="Lưu ngưỡng" pendingLabel="Đang lưu..." />
+          </ActionForm>
         </section>
       </div>
 
@@ -126,14 +127,14 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
                     <details>
                       <summary className="link">Sửa</summary>
                       <UserForm email={u.email} role={u.role} departments={u.departments} active={u.active} known={known} />
-                      <form action={deleteUserAction} className="user-form" style={{ marginTop: 8 }}>
+                      <ActionForm action={deleteUserAction} className="user-form" style={{ marginTop: 8 }}>
                         <input type="hidden" name="email" value={u.email} />
                         <label className="check">
                           <input type="checkbox" name="confirm" required />
                           <span>Xác nhận xóa tài khoản này</span>
                         </label>
-                        <button className="btn" type="submit" style={{ background: '#b42318' }}>Xóa tài khoản</button>
-                      </form>
+                        <PendingButton label="Xóa tài khoản" pendingLabel="Đang xóa..." style={{ background: '#b42318' }} />
+                      </ActionForm>
                     </details>
                   </td>
                 </tr>
