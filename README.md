@@ -1,18 +1,25 @@
 # TalentFlow · Dashboard tình hình tuyển dụng
 
-Trạng thái: **bản thử giao diện với dữ liệu mẫu giả lập**. Chưa kết nối Google Sheet, Postgres và Google OAuth.
+Trạng thái: đăng nhập Google và phân quyền theo bảng `app_users` đã có. Dữ liệu vẫn là mẫu giả lập, chưa kết nối Google Sheet.
 
 ## Chạy thử
 
 ```bash
 npm install
-cp .env.example .env.local   # chỉnh DEV_USER_* để chọn vai trò thử
+cp .env.example .env.local
 npm run dev                  # http://localhost:3000
-npm test                     # unit test logic phễu, cảnh báo, phân quyền, ánh xạ cột
+npm test                     # unit test logic
 npm run build
 ```
 
-Tài khoản giả lập chỉ hoạt động khi `NODE_ENV` khác `production`. Khi build production mà chưa có OAuth, mọi trang trả về "chưa đăng nhập" (đóng theo mặc định).
+Đăng nhập: chỉ email có trong bảng `app_users` (đang `active`) mới vào được. Thêm người dùng bằng SQL trong Neon, ví dụ:
+
+```sql
+INSERT INTO app_users (email, role, departments)
+VALUES ('ten@congty.com', 'dept', ARRAY['Phòng Bếp']);
+```
+
+Lần đầu triển khai: chạy `db/schema.sql` trong Neon SQL Editor. Tài khoản giả lập `DEV_USER_*` chỉ hoạt động khi `NODE_ENV` khác `production`.
 
 ## Cấu trúc
 
@@ -45,7 +52,7 @@ lib/
 
 ## Chưa làm (cần thông tin hoặc quyền)
 
-1. Google OAuth + danh sách người dùng trong Postgres (cần client ID/secret, DATABASE_URL).
+1. Quản lý người dùng trên giao diện Admin (hiện thêm bằng SQL).
 2. Đồng bộ thủ công từ Google Sheet (cần service account đã được chia sẻ quyền đọc).
 3. Lưu audit log và snapshot vào Postgres.
 4. Admin sửa ngưỡng cảnh báo và gán bộ phận trên giao diện (hiện chỉ đọc / cấu hình qua biến môi trường).
