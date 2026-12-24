@@ -65,7 +65,8 @@ export default function AuthForm() {
     await signOut(auth);
     setStatus('sent');
     setMessage(
-      `Đã gửi thư xác thực tới ${address}. Bấm link trong thư (kiểm tra mục Thư rác nếu không thấy), rồi quay lại đăng nhập.`,
+      `Bước 1: bấm link xác thực trong thư gửi tới ${address} (kiểm tra cả mục Thư rác). ` +
+        'Bước 2: sau khi xác thực, đăng nhập lại. Tài khoản sau đó chờ Admin phê duyệt.',
     );
   }
 
@@ -83,8 +84,7 @@ export default function AuthForm() {
     await signOut(auth);
     if (!res || res.error) {
       fail(
-        'Tài khoản chưa được Admin duyệt hoặc đang bị khóa. ' +
-          'Nếu vừa đăng ký, hãy chờ Admin phê duyệt rồi đăng nhập lại.',
+        'Tài khoản đang chờ Admin phê duyệt. Nếu đã được duyệt mà vẫn không vào được, hãy liên hệ Admin.',
       );
       return;
     }
