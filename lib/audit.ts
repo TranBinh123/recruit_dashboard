@@ -1,21 +1,37 @@
-// Audit log chỉ ghi hành động xem. Giữ 1 tháng. Bản này lưu trong bộ nhớ; Postgres ở bước sau.
+// Nhật ký truy cập, lưu trong bảng audit_log (Postgres). Giữ 31 ngày.
+import { pool } from './db';
+
+export type AuditAction = 'view_dashboard' | 'view_list' | 'view_candidate' | 'sync';
+
 export interface AuditEntry {
   at: Date;
   email: string;
-  action: 'view_dashboard' | 'view_list' | 'view_candidate' | 'sync';
+  action: string;
   detail: string;
 }
 
-const RETENTION_MS = 31 * 24 * 60 * 60 * 1000;
-const entries: AuditEntry[] = [];
+const enabled = () => Boolean(process.env.POSTGRES_URL);
 
-export function recordAudit(email: string, action: AuditEntry['action'], detail: string) {
-  const now = new Date();
-  entries.push({ at: now, email, action, detail });
-  const cutoff = now.getTime() - RETENTION_MS;
-  while (entries.length && entries[0].at.getTime() < cutoff) entries.shift();
+export async function recordAudit(email: string, action: AuditAction, detail: string): Promise<void> {
+  if (!enabled()) return;
+  try {
+    await pool.query('INSERT INTO audit_log (email, action, detail) VALUES ($1, $2, $3)', [
+      email,
+      action,
+      detail.slice(0, 500),
+    ]);
+    await pool.query("DELETE FROM audit_log WHERE at < now() - interval '31 days'");
+  } catch (e) {
+    // Không để lỗi ghi nhật ký làm hỏng trang. Lỗi được ghi ra log server.
+    console.error('audit write failed', e);
+  }
 }
 
-export function listAudit(): AuditEntry[] {
-  return [...entries].reverse();
+export async function listAudit(limit = 100): Promise<AuditEntry[]> {
+  if (!enabled()) return [];
+  const { rows } = await pool.query<AuditEntry>(
+    'SELECT at, email, action, detail FROM audit_log ORDER BY at DESC LIMIT $1',
+    [limit],
+  );
+  return rows;
 }
