@@ -20,17 +20,28 @@ async function findAppUser(email: string): Promise<AppUserRow | null> {
   return row && row.active ? row : null;
 }
 
+// Mỗi nhà cung cấp có cách xác minh riêng: Google gửi email_verified, Microsoft thì kiểm tra tenant (tid).
+function providerTrusted(provider: string | undefined, profile: Record<string, unknown> | undefined): boolean {
+  if (provider === 'google') return profile?.email_verified === true;
+  if (provider === 'microsoft-entra-id') {
+    const tenant = process.env.MICROSOFT_TENANT_ID;
+    return !!tenant && profile?.tid === tenant;
+  }
+  return false;
+}
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   callbacks: {
     ...authConfig.callbacks,
-    async signIn({ profile }) {
-      if (!profile?.email || profile.email_verified !== true) return false;
-      return (await findAppUser(profile.email)) !== null;
+    async signIn({ user, account, profile }) {
+      const email = user.email?.toLowerCase();
+      if (!email || !providerTrusted(account?.provider, profile)) return false;
+      return (await findAppUser(email)) !== null;
     },
-    async jwt({ token, user, profile }) {
+    async jwt({ token, user }) {
       // Lấy role mỗi lần đăng nhập. Đổi vai trò trong DB có hiệu lực ở lần đăng nhập sau.
-      const email = (profile?.email ?? user?.email ?? token.email ?? '') as string;
+      const email = (user?.email ?? token.email ?? '') as string;
       if (email) {
         const row = await findAppUser(email);
         if (row) {
