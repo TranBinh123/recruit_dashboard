@@ -117,7 +117,11 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
                   <td>{u.email}</td>
                   <td><span className="pill">{ROLE_LABEL[u.role]}</span></td>
                   <td style={{ whiteSpace: 'normal', maxWidth: 360 }}>{u.role === 'dept' ? u.departments.join(', ') || '—' : 'Tất cả'}</td>
-                  <td>{u.active ? <span className="pill ok">Hoạt động</span> : <span className="pill bad">Đã khóa</span>}</td>
+                  <td>
+                    {u.pending ? <span className="pill warn">Chờ duyệt</span>
+                      : u.active ? <span className="pill ok">Hoạt động</span>
+                      : <span className="pill bad">Đã khóa</span>}
+                  </td>
                   <td>
                     <details>
                       <summary className="link">Sửa</summary>

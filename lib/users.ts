@@ -7,21 +7,25 @@ export interface AppUser {
   role: Role;
   departments: string[];
   active: boolean;
+  pending?: boolean; // tự đăng ký, chưa được Admin duyệt
 }
 
 export async function listUsers(): Promise<AppUser[]> {
   if (!process.env.POSTGRES_URL) return [];
   const { rows } = await pool.query<AppUser>(
-    'SELECT email, role, departments, active FROM app_users ORDER BY role, email',
+    `SELECT email, role, departments, active,
+            (requested_at IS NOT NULL AND NOT active) AS pending
+       FROM app_users ORDER BY pending DESC, role, email`,
   );
   return rows;
 }
 
 export async function upsertUser(u: AppUser): Promise<void> {
+  // Khi Admin lưu, bản ghi không còn ở trạng thái chờ duyệt.
   await pool.query(
     `INSERT INTO app_users (email, role, departments, active)
      VALUES ($1, $2, $3, $4)
-     ON CONFLICT (email) DO UPDATE SET role = $2, departments = $3, active = $4`,
+     ON CONFLICT (email) DO UPDATE SET role = $2, departments = $3, active = $4, requested_at = NULL`,
     [u.email, u.role, u.departments, u.active],
   );
 }

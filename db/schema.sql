@@ -5,8 +5,12 @@ CREATE TABLE IF NOT EXISTS app_users (
   role         text NOT NULL CHECK (role IN ('admin', 'hr', 'dept')),
   departments  text[] NOT NULL DEFAULT '{}',   -- dùng khi role = 'dept'
   active       boolean NOT NULL DEFAULT true,
-  created_at   timestamptz NOT NULL DEFAULT now()
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  requested_at timestamptz                     -- có giá trị khi người dùng tự đăng ký, chờ Admin duyệt
 );
+
+-- Nếu bảng đã tồn tại, chạy riêng lệnh này:
+-- ALTER TABLE app_users ADD COLUMN IF NOT EXISTS requested_at timestamptz;
 
 CREATE TABLE IF NOT EXISTS audit_log (
   id       bigserial PRIMARY KEY,
