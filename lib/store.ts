@@ -1,25 +1,21 @@
-// Nguồn dữ liệu cho giao diện. Hiện dùng dữ liệu mẫu.
-// Khi nối Google Sheet: thay bằng đọc snapshot từ Postgres (đã đồng bộ thủ công).
+// Nguồn dữ liệu cho giao diện: snapshot trong Postgres (đã đồng bộ thủ công).
+// Không có POSTGRES_URL (chạy thử trên máy) thì dùng dữ liệu mẫu.
 import { Candidate } from './candidate';
 import { sampleCandidates } from './sample';
+import { loadSnapshot } from './persist';
 
 export interface Snapshot {
   candidates: Candidate[];
   syncedAt: Date | null;
+  syncedBy: string | null;
   issues: string[];
   isSample: boolean;
 }
 
-let cache: Snapshot | null = null;
-
-export function getSnapshot(): Snapshot {
-  if (!cache) {
-    cache = {
-      candidates: sampleCandidates(),
-      syncedAt: new Date(),
-      issues: [],
-      isSample: true,
-    };
+export async function getSnapshot(): Promise<Snapshot> {
+  if (!process.env.POSTGRES_URL) {
+    return { candidates: sampleCandidates(), syncedAt: new Date(), syncedBy: null, issues: [], isSample: true };
   }
-  return cache;
+  const s = await loadSnapshot();
+  return { ...s, isSample: false };
 }

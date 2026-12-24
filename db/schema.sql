@@ -20,3 +20,20 @@ CREATE TABLE IF NOT EXISTS audit_log (
 INSERT INTO app_users (email, role)
 VALUES ('dptbinh193@gmail.com', 'admin')
 ON CONFLICT (email) DO UPDATE SET role = 'admin', active = true;
+
+-- ===== Đồng bộ Google Sheet (chạy thêm phần này) =====
+
+-- Mỗi ứng viên một dòng. data là JSON đã làm sạch, không chứa SĐT/email/CCCD.
+CREATE TABLE IF NOT EXISTS candidates (
+  code  text PRIMARY KEY,
+  data  jsonb NOT NULL
+);
+
+-- Một dòng duy nhất: lần đồng bộ gần nhất.
+CREATE TABLE IF NOT EXISTS sync_state (
+  id          int PRIMARY KEY DEFAULT 1,
+  synced_at   timestamptz NOT NULL,
+  synced_by   text NOT NULL,
+  row_count   int NOT NULL,
+  issues      jsonb NOT NULL DEFAULT '[]'
+);
