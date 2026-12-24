@@ -14,7 +14,7 @@ export default function Login() {
           await signIn('google', { redirectTo: '/' });
         }}
       >
-        <button className="btn" type="submit">Đăng nhập bằng Google</button>
+        <button className="btn" type="submit">Đăng nhập tài khoản admin</button>
       </form>
     </div>
   );

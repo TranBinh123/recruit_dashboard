@@ -6,7 +6,7 @@ import { listUsers } from '../../lib/users';
 import { getAlertSettings } from '../../lib/settings';
 import { fmtDateTime, fmtInt } from '../../lib/format';
 import { SyncButton } from '../../components/SyncButton';
-import { saveUserAction, saveAlertsAction } from './actions';
+import { saveUserAction, saveAlertsAction, deleteUserAction } from './actions';
 import { OBJECT_LABELS } from '../../lib/domain';
 
 export const dynamic = 'force-dynamic';
@@ -126,6 +126,14 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
                     <details>
                       <summary className="link">Sửa</summary>
                       <UserForm email={u.email} role={u.role} departments={u.departments} active={u.active} known={known} />
+                      <form action={deleteUserAction} className="user-form" style={{ marginTop: 8 }}>
+                        <input type="hidden" name="email" value={u.email} />
+                        <label className="check">
+                          <input type="checkbox" name="confirm" required />
+                          <span>Xác nhận xóa tài khoản này</span>
+                        </label>
+                        <button className="btn" type="submit" style={{ background: '#b42318' }}>Xóa tài khoản</button>
+                      </form>
                     </details>
                   </td>
                 </tr>

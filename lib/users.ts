@@ -20,6 +20,11 @@ export async function listUsers(): Promise<AppUser[]> {
   return rows;
 }
 
+// Xóa bản ghi quyền truy cập. Nhật ký (audit_log) vẫn giữ nguyên.
+export async function deleteUser(email: string): Promise<void> {
+  await pool.query('DELETE FROM app_users WHERE email = $1', [email.toLowerCase()]);
+}
+
 export async function upsertUser(u: AppUser): Promise<void> {
   // Khi Admin lưu, bản ghi không còn ở trạng thái chờ duyệt.
   await pool.query(

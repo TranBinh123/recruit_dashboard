@@ -26,9 +26,11 @@ export default function EmailLinkForm() {
       window.localStorage.setItem('emailForSignIn', address);
       setStatus('sent');
       setMessage(`Đã gửi link đăng nhập tới ${address}. Mở email và bấm link trên cùng trình duyệt này.`);
-    } catch {
+    } catch (err) {
+      console.error('sendSignInLinkToEmail failed', err);
+      const code = (err as { code?: string })?.code ?? 'unknown';
       setStatus('error');
-      setMessage('Không gửi được link. Thử lại sau.');
+      setMessage(`Không gửi được link (mã lỗi: ${code}). Kiểm tra lại cấu hình Firebase hoặc thử lại sau.`);
     }
   }
 
@@ -44,7 +46,7 @@ export default function EmailLinkForm() {
         style={{ width: '100%', padding: 8, marginBottom: 8 }}
       />
       <button className="btn" type="submit" disabled={status === 'sending'}>
-        {status === 'sending' ? 'Đang gửi...' : 'Gửi link đăng nhập qua email'}
+        {status === 'sending' ? 'Đang gửi...' : 'Đăng ký'}
       </button>
       {message && (
         <p className="hint" style={{ marginTop: 8, color: status === 'error' ? '#b42318' : undefined }}>
@@ -52,7 +54,7 @@ export default function EmailLinkForm() {
         </p>
       )}
       <p className="hint" style={{ marginTop: 8 }}>
-        Lần đầu đăng nhập sẽ gửi yêu cầu tới Admin để duyệt và phân bộ phận.
+        Lần đầu đăng nhập sẽ gửi yêu cầu tới Admin để duyệt và phân bộ phận. Nếu không thấy thư, hãy kiểm tra mục Thư rác hoặc Junk.
       </p>
     </form>
   );

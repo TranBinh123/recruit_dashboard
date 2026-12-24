@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { getCurrentUser } from '../../lib/auth';
 import { canManageSettings, Role } from '../../lib/rbac';
-import { upsertUser } from '../../lib/users';
+import { upsertUser, deleteUser } from '../../lib/users';
 import { saveAlertSettings, ALERT_LIMITS } from '../../lib/settings';
 import { recordAudit } from '../../lib/audit';
 import { getSnapshot } from '../../lib/store';
@@ -49,6 +49,18 @@ export async function saveUserAction(formData: FormData) {
   await recordAudit(admin.email, 'admin_change',
     `${email}: vai trò ${role}, ${active ? 'đang hoạt động' : 'đã khóa'}, bộ phận: ${departments.join('; ') || '(không)'}`);
   back(`Đã lưu ${email}`, true);
+}
+
+export async function deleteUserAction(formData: FormData) {
+  const admin = await requireAdmin();
+  const email = String(formData.get('email') ?? '').trim().toLowerCase();
+  if (!EMAIL_RE.test(email)) back('Email không hợp lệ', false);
+  if (formData.get('confirm') !== 'on') back('Cần tick xác nhận trước khi xóa', false);
+  if (email === admin.email.toLowerCase()) back('Không thể xóa chính tài khoản của bạn', false);
+
+  await deleteUser(email);
+  await recordAudit(admin.email, 'admin_change', `Xóa tài khoản ${email}`);
+  back(`Đã xóa ${email}`, true);
 }
 
 export async function saveAlertsAction(formData: FormData) {
