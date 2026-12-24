@@ -37,7 +37,7 @@ export default async function HrData({ searchParams }: { searchParams: Promise<R
   }
   list.sort((a, b) => a.name.localeCompare(b.name, 'vi'));
 
-  recordAudit(user.email, 'view_list', `HR Data ${JSON.stringify({ object: slug, q, dept, page })} -> ${list.length} dòng`);
+  await recordAudit(user.email, 'view_list', `HR Data ${JSON.stringify({ object: slug, q, dept, page })} -> ${list.length} dòng`);
 
   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   const current = Math.min(page, pages);

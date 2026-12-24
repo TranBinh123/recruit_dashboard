@@ -12,15 +12,14 @@ export default async function Admin() {
   const user = await getCurrentUser();
   if (!user || !canManageSettings(user)) return <div className="card"><h3>Không có quyền truy cập</h3></div>;
   const snap = await getSnapshot();
-  const audit = listAudit().slice(0, 100);
+  const audit = await listAudit();
   return (
     <div>
       <h2 style={{ marginTop: 0 }}>Quản trị</h2>
       <div className="grid-2">
         <section className="card">
           <h3>Đồng bộ Google Sheet</h3>
-          <p className="hint">Nút đồng bộ sẽ kích hoạt khi nối Google Sheets API (cần service account và quyền đọc tab Data).</p>
-          <p>Lần đồng bộ gần nhất: <strong>{fmtDateTime(snap.syncedAt)}</strong>{snap.syncedBy ? ` (bởi ${snap.syncedBy})` : ''}</p>
+                    <p>Lần đồng bộ gần nhất: <strong>{fmtDateTime(snap.syncedAt)}</strong>{snap.syncedBy ? ` (bởi ${snap.syncedBy})` : ''}</p>
           <p>Số dòng ứng viên: <strong>{fmtInt(snap.candidates.length)}</strong></p>
           <p>Lỗi chất lượng dữ liệu: <strong>{fmtInt(snap.issues.length)}</strong></p>
           <SyncButton />

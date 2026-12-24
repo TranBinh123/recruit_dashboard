@@ -30,7 +30,7 @@ export default async function ObjectDashboard({ params, searchParams }: { params
   const scoped = scopeCandidates(user, snap.candidates).filter((c) => c.object === object);
   const f = filtersFromParams(sp, object);
   const list = applyFilters(scoped, f);
-  recordAudit(user.email, 'view_dashboard', `${OBJECT_LABELS[object]} ${JSON.stringify({ ...sp })}`);
+  await recordAudit(user.email, 'view_dashboard', `${OBJECT_LABELS[object]} ${JSON.stringify({ ...sp })}`);
 
   const k = kpis(list);
   const fun = funnel(list, object);
