@@ -1,7 +1,7 @@
 // Nhật ký truy cập, lưu trong bảng audit_log (Postgres). Giữ 31 ngày.
 import { pool } from './db';
 
-export type AuditAction = 'view_dashboard' | 'view_list' | 'view_candidate' | 'sync';
+export type AuditAction = 'view_dashboard' | 'view_list' | 'view_candidate' | 'sync' | 'admin_change';
 
 export interface AuditEntry {
   at: Date;

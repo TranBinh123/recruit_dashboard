@@ -3,7 +3,8 @@ import type { CSSProperties } from 'react';
 import { getCurrentUser } from '../../lib/auth';
 import { scopeCandidates, canSeeAll } from '../../lib/rbac';
 import { getSnapshot } from '../../lib/store';
-import { OBJECT_LABELS, OBJECTS, OBJECT_COLORS, ALERT_DEFAULTS } from '../../lib/domain';
+import { OBJECT_LABELS, OBJECTS, OBJECT_COLORS } from '../../lib/domain';
+import { getAlertSettings } from '../../lib/settings';
 import { objectFromSlug, SLUG, Raw } from '../../lib/params';
 import { startOfDay } from '../../lib/candidate';
 import { toRow } from '../../lib/rows';
@@ -41,7 +42,8 @@ export default async function HrData({ searchParams }: { searchParams: Promise<R
 
   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   const current = Math.min(page, pages);
-  const rows = list.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE).map((c) => toRow(c, today));
+  const settings = await getAlertSettings();
+  const rows = list.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE).map((c) => toRow(c, today, settings));
   const deptOptions = [...new Set(scoped.map((c) => c.department).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
   const base = '/du-lieu';
   const color = object ? OBJECT_COLORS[object] : '#0b2545';

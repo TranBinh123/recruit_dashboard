@@ -1,5 +1,5 @@
 import { computeAlert, Candidate } from './candidate';
-import { ALERT_DEFAULTS } from './domain';
+import { AlertSettings } from './domain';
 import { fmtDate } from './format';
 
 export interface ListRow {
@@ -9,14 +9,14 @@ export interface ListRow {
 }
 
 // 14 cột đã thống nhất. Không có SĐT, email, CCCD, địa chỉ, ngày sinh.
-export function toRow(c: Candidate, today: Date): ListRow {
+export function toRow(c: Candidate, today: Date, settings: AlertSettings): ListRow {
   return {
     code: c.code,
     name: c.name,
     position: c.position,
     source: c.source,
     status: c.status,
-    alert: computeAlert(c, today, ALERT_DEFAULTS),
+    alert: computeAlert(c, today, settings),
     applyDate: fmtDate(c.applyDate),
     interviewDate: fmtDate(c.interviewDate),
     minutesDate: fmtDate(c.minutesDate),

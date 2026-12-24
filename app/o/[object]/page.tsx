@@ -4,7 +4,8 @@ import { getCurrentUser } from '../../../lib/auth';
 import { scopeCandidates } from '../../../lib/rbac';
 import { getSnapshot } from '../../../lib/store';
 import type { CSSProperties } from 'react';
-import { OBJECT_COLORS, OBJECT_LABELS, FUNNEL, ALERT_DEFAULTS } from '../../../lib/domain';
+import { OBJECT_COLORS, OBJECT_LABELS, FUNNEL } from '../../../lib/domain';
+import { getAlertSettings } from '../../../lib/settings';
 import { objectFromSlug, SLUG, filtersFromParams, stageFromParam, Raw } from '../../../lib/params';
 import { applyFilters, funnel, kpis, timeSeries, countBy, byPosition, calendar, keyMetrics, delayed, positionLabels } from '../../../lib/stats';
 import { reachedStage, stageIndex, startOfDay } from '../../../lib/candidate';
@@ -40,7 +41,7 @@ export default async function ObjectDashboard({ params, searchParams }: { params
   const positions = byPosition(list);
   const cal = calendar(list);
   const m = keyMetrics(list);
-  const late = delayed(list, today, ALERT_DEFAULTS);
+  const late = delayed(list, today, await getAlertSettings());
   const stage = stageFromParam(Array.isArray(sp.stage) ? sp.stage[0] : sp.stage);
   const stageNames = stage
     ? list.filter((c) => stageIndex(reachedStage(c)) >= stageIndex(stage)).sort((a, b) => a.name.localeCompare(b.name, 'vi'))

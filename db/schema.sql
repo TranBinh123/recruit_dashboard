@@ -37,3 +37,13 @@ CREATE TABLE IF NOT EXISTS sync_state (
   row_count   int NOT NULL,
   issues      jsonb NOT NULL DEFAULT '[]'
 );
+
+-- ===== Ngưỡng cảnh báo trễ (Admin chỉnh được) =====
+CREATE TABLE IF NOT EXISTS alert_settings (
+  id               int PRIMARY KEY DEFAULT 1,
+  interview_days   int NOT NULL DEFAULT 7,
+  minutes_days     int NOT NULL DEFAULT 1,
+  submit_workdays  int NOT NULL DEFAULT 1,
+  updated_by       text NOT NULL DEFAULT '',
+  updated_at       timestamptz NOT NULL DEFAULT now()
+);

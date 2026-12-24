@@ -1,25 +1,79 @@
-import { getCurrentUser, } from '../../lib/auth';
+import { getCurrentUser } from '../../lib/auth';
 import { canManageSettings } from '../../lib/rbac';
 import { getSnapshot } from '../../lib/store';
-import { ALERT_DEFAULTS } from '../../lib/domain';
 import { listAudit } from '../../lib/audit';
+import { listUsers } from '../../lib/users';
+import { getAlertSettings } from '../../lib/settings';
 import { fmtDateTime, fmtInt } from '../../lib/format';
 import { SyncButton } from '../../components/SyncButton';
+import { saveUserAction, saveAlertsAction } from './actions';
+import { OBJECT_LABELS } from '../../lib/domain';
 
 export const dynamic = 'force-dynamic';
 
-export default async function Admin() {
+const ROLE_LABEL: Record<string, string> = {
+  admin: 'Admin',
+  hr: 'HR',
+  dept: 'Người dùng bộ phận',
+};
+
+function UserForm({ email, role, departments, active, known, isNew }: {
+  email?: string; role: string; departments: string[]; active: boolean; known: string[]; isNew?: boolean;
+}) {
+  return (
+    <form action={saveUserAction} className="user-form">
+      <label>Email
+        <input name="email" type="email" defaultValue={email ?? ''} readOnly={!isNew} required placeholder="ten@congty.com" />
+      </label>
+      <label>Vai trò
+        <select name="role" defaultValue={role}>
+          <option value="admin">Admin</option>
+          <option value="hr">HR</option>
+          <option value="dept">Người dùng bộ phận</option>
+        </select>
+      </label>
+      <fieldset className="depts">
+        <legend>Bộ phận được xem (chỉ với người dùng bộ phận)</legend>
+        <div className="checks">
+          {known.map((d) => (
+            <label key={d} className="check">
+              <input type="checkbox" name="departments" value={d} defaultChecked={departments.includes(d)} />
+              <span>{d}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <label className="check">
+        <input type="checkbox" name="active" defaultChecked={active} />
+        <span>Đang hoạt động (cho phép đăng nhập)</span>
+      </label>
+      <button className="btn" type="submit">{isNew ? 'Thêm người dùng' : 'Lưu thay đổi'}</button>
+    </form>
+  );
+}
+
+export default async function Admin({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await getCurrentUser();
   if (!user || !canManageSettings(user)) return <div className="card"><h3>Không có quyền truy cập</h3></div>;
+
+  const sp = await searchParams;
+  const msg = Array.isArray(sp.msg) ? sp.msg[0] : sp.msg;
+  const msgOk = (Array.isArray(sp.ok) ? sp.ok[0] : sp.ok) === '1';
+
   const snap = await getSnapshot();
-  const audit = await listAudit();
+  const known = [...new Set(snap.candidates.map((c) => c.department).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+  const [users, alerts, audit] = await Promise.all([listUsers(), getAlertSettings(), listAudit()]);
+
   return (
     <div>
       <h2 style={{ marginTop: 0 }}>Quản trị</h2>
+      {msg && <div className={`notice ${msgOk ? 'ok' : 'err'}`}>{msg}</div>}
+
       <div className="grid-2">
         <section className="card">
           <h3>Đồng bộ Google Sheet</h3>
-                    <p>Lần đồng bộ gần nhất: <strong>{fmtDateTime(snap.syncedAt)}</strong>{snap.syncedBy ? ` (bởi ${snap.syncedBy})` : ''}</p>
+          <p className="hint">Lấy dữ liệu từ tab Data, làm sạch, lưu vào hệ thống.</p>
+          <p>Lần đồng bộ gần nhất: <strong>{fmtDateTime(snap.syncedAt)}</strong>{snap.syncedBy ? ` (bởi ${snap.syncedBy})` : ''}</p>
           <p>Số dòng ứng viên: <strong>{fmtInt(snap.candidates.length)}</strong></p>
           <p>Lỗi chất lượng dữ liệu: <strong>{fmtInt(snap.issues.length)}</strong></p>
           <SyncButton />
@@ -30,25 +84,75 @@ export default async function Admin() {
             </details>
           )}
         </section>
+
         <section className="card">
           <h3>Ngưỡng cảnh báo trễ</h3>
-          <p className="hint">Admin chỉnh được trong bản đầy đủ. Hiện đang dùng giá trị mặc định.</p>
-          <ul>
-            <li>Phỏng vấn: {ALERT_DEFAULTS.interviewDays} ngày kể từ ngày nhận HS</li>
-            <li>Trả biên bản: {ALERT_DEFAULTS.minutesDays} ngày kể từ ngày PV</li>
-            <li>Trình: {ALERT_DEFAULTS.submitWorkdays} ngày làm việc kể từ ngày nhận BB</li>
-          </ul>
+          <p className="hint">Dùng để đánh dấu hồ sơ trễ trên dashboard và trang HR Data.</p>
+          <form action={saveAlertsAction} className="alert-form">
+            <label>Phỏng vấn (ngày kể từ ngày nhận HS)
+              <input name="interviewDays" type="number" min={1} max={60} defaultValue={alerts.interviewDays} required />
+            </label>
+            <label>Trả biên bản (ngày kể từ ngày PV)
+              <input name="minutesDays" type="number" min={0} max={30} defaultValue={alerts.minutesDays} required />
+            </label>
+            <label>Trình (ngày làm việc kể từ ngày nhận BB)
+              <input name="submitWorkdays" type="number" min={0} max={30} defaultValue={alerts.submitWorkdays} required />
+            </label>
+            <button className="btn" type="submit">Lưu ngưỡng</button>
+          </form>
         </section>
       </div>
-      <section className="card" style={{ marginTop: 12 }}>
-        <h3>Nhật ký truy cập (giữ 1 tháng)</h3>
+
+      <section className="card" style={{ marginBottom: 16 }}>
+        <h3>Người dùng</h3>
+        <p className="hint">Chỉ email trong danh sách này mới đăng nhập được. Thay đổi có hiệu lực ở lần truy cập tiếp theo.</p>
+        <div className="table-wrap" style={{ marginBottom: 16 }}>
+          <table>
+            <thead>
+              <tr><th>Email</th><th>Vai trò</th><th>Bộ phận</th><th>Trạng thái</th><th>Sửa</th></tr>
+            </thead>
+            <tbody>
+              {users.length ? users.map((u) => (
+                <tr key={u.email}>
+                  <td>{u.email}</td>
+                  <td><span className="pill">{ROLE_LABEL[u.role]}</span></td>
+                  <td style={{ whiteSpace: 'normal', maxWidth: 360 }}>{u.role === 'dept' ? u.departments.join(', ') || '—' : 'Tất cả'}</td>
+                  <td>{u.active ? <span className="pill ok">Hoạt động</span> : <span className="pill bad">Đã khóa</span>}</td>
+                  <td>
+                    <details>
+                      <summary className="link">Sửa</summary>
+                      <UserForm email={u.email} role={u.role} departments={u.departments} active={u.active} known={known} />
+                    </details>
+                  </td>
+                </tr>
+              )) : (
+                <tr><td colSpan={5} className="empty">Chưa có người dùng</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <details>
+          <summary className="link">+ Thêm người dùng</summary>
+          <div style={{ marginTop: 12 }}>
+            <UserForm role="dept" departments={[]} active isNew known={known} />
+          </div>
+        </details>
+      </section>
+
+      <section className="card" style={{ marginTop: 16 }}>
+        <h3>Nhật ký truy cập (giữ 31 ngày)</h3>
         {audit.length ? (
           <div className="table-wrap" style={{ maxHeight: 360 }}>
             <table>
               <thead><tr><th>Thời điểm</th><th>Người dùng</th><th>Hành động</th><th>Chi tiết</th></tr></thead>
               <tbody>
                 {audit.map((a, i) => (
-                  <tr key={i}><td>{fmtDateTime(a.at)}</td><td>{a.email}</td><td>{a.action}</td><td>{a.detail}</td></tr>
+                  <tr key={i}>
+                    <td>{fmtDateTime(new Date(a.at))}</td>
+                    <td>{a.email}</td>
+                    <td>{a.action}</td>
+                    <td style={{ whiteSpace: 'normal' }}>{a.detail}</td>
+                  </tr>
                 ))}
               </tbody>
             </table>
