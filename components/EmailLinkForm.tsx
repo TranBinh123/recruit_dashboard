@@ -45,9 +45,23 @@ export default function EmailLinkForm() {
         required
         style={{ width: '100%', padding: 8, marginBottom: 8 }}
       />
-      <button className="btn" type="submit" disabled={status === 'sending'}>
-        {status === 'sending' ? 'Đang gửi...' : 'Đăng ký'}
+      <button
+        className="btn"
+        type="submit"
+        disabled={status === 'sending' || status === 'sent'}
+        style={status === 'sent' ? { background: '#15803d' } : undefined}
+      >
+        {status === 'sending' ? 'Đang gửi...' : status === 'sent' ? 'Đã đăng ký, đợi xác thực' : 'Đăng ký'}
       </button>
+      {status === 'sent' && (
+        <button
+          type="button"
+          onClick={() => setStatus('idle')}
+          style={{ marginLeft: 12, background: 'none', border: 'none', color: '#0369a1', cursor: 'pointer', textDecoration: 'underline' }}
+        >
+          Gửi lại link
+        </button>
+      )}
       {message && (
         <p className="hint" style={{ marginTop: 8, color: status === 'error' ? '#b42318' : undefined }}>
           {message}
