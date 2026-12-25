@@ -6,6 +6,7 @@ import { SLUG } from '../lib/params';
 import { getCurrentUser } from '../lib/auth';
 import { canSeeAll } from '../lib/rbac';
 import { getSnapshot } from '../lib/store';
+import { logoutAction } from './logout-action';
 
 export const metadata = { title: 'TalentFlow · Tình hình tuyển dụng' };
 export const dynamic = 'force-dynamic';
@@ -27,6 +28,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               ))}
               <Link className="tab plain" href="/du-lieu">HR Data</Link>
               {user.role === 'admin' && <Link className="tab plain" href="/admin">Quản trị</Link>}
+              <form action={logoutAction}>
+                <button className="tab logout" type="submit">Đăng xuất</button>
+              </form>
             </nav>
           )}
         </header>
