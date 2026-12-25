@@ -1,6 +1,7 @@
 import { AuthError } from 'next-auth';
 import { redirect } from 'next/navigation';
 import { signIn } from '../../auth';
+import { PasswordInput } from '../../components/PasswordInput';
 
 export default async function Login({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
@@ -20,26 +21,46 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
   }
 
   return (
-    <div className="card" style={{ maxWidth: 420, margin: '40px auto' }}>
-      <h3>Đăng nhập TalentFlow</h3>
-      <p className="hint">Tài khoản do Admin cấp cho từng bộ phận.</p>
-      {sp.err && <div className="notice err">ID hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa.</div>}
-      <form action={loginWithPassword} style={{ marginTop: 12 }}>
-        <label style={{ display: 'block', marginBottom: 6 }}>ID đăng nhập</label>
-        <input name="id" required autoComplete="username" style={{ width: '100%', padding: 8, marginBottom: 8 }} />
-        <label style={{ display: 'block', marginBottom: 6 }}>Mật khẩu</label>
-        <input name="password" type="password" required autoComplete="current-password" style={{ width: '100%', padding: 8, marginBottom: 12 }} />
-        <button className="btn" type="submit">Đăng nhập</button>
-      </form>
-      <form
-        style={{ marginTop: 20, borderTop: '1px solid #e5e7eb', paddingTop: 16 }}
-        action={async () => {
-          'use server';
-          await signIn('google', { redirectTo: '/' });
-        }}
-      >
-        <button className="btn" type="submit">Đăng nhập tài khoản admin (Google)</button>
-      </form>
-    </div>
+    <section className="login-hero">
+      <div className="login-card">
+        <div className="login-head">
+          <span className="login-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="#0b2545">
+              <circle cx="12" cy="7" r="3" />
+              <path d="M6 19c0-3.3 2.7-6 6-6s6 2.7 6 6z" />
+              <circle cx="5" cy="10" r="2" />
+              <circle cx="19" cy="10" r="2" />
+            </svg>
+          </span>
+          <div>
+            <h2>Đăng nhập HIRING HUB</h2>
+            <p>Tài khoản do Admin cấp cho từng bộ phận.</p>
+          </div>
+        </div>
+
+        {sp.err && <div className="notice err">ID hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa.</div>}
+
+        <form action={loginWithPassword}>
+          <label className="login-label" htmlFor="login-id">ID đăng nhập</label>
+          <input id="login-id" className="login-input" name="id" required autoComplete="username" placeholder="Nhập ID đăng nhập" />
+          <label className="login-label" htmlFor="login-pw">Mật khẩu</label>
+          <PasswordInput />
+          <button className="login-submit" type="submit">
+            Đăng nhập <span aria-hidden="true">›</span>
+          </button>
+        </form>
+
+        <div className="login-or"><span>Hoặc</span></div>
+
+        <form
+          action={async () => {
+            'use server';
+            await signIn('google', { redirectTo: '/' });
+          }}
+        >
+          <button className="login-google" type="submit">Đăng nhập tài khoản admin</button>
+        </form>
+      </div>
+    </section>
   );
 }

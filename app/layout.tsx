@@ -8,7 +8,7 @@ import { canSeeAll } from '../lib/rbac';
 import { getSnapshot } from '../lib/store';
 import { logoutAction } from './logout-action';
 
-export const metadata = { title: 'TalentFlow · Tình hình tuyển dụng' };
+export const metadata = { title: 'HIRING HUB · Tình hình tuyển dụng' };
 export const dynamic = 'force-dynamic';
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -18,7 +18,16 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang="vi">
       <body>
         <header className="topbar">
-          <div className="brand">TalentFlow<small>Tình hình tuyển dụng</small></div>
+          <div className="brand">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="#f5b82e" aria-hidden="true">
+              <circle cx="12" cy="7" r="3" />
+              <path d="M6 19c0-3.3 2.7-6 6-6s6 2.7 6 6z" />
+              <circle cx="5" cy="10" r="2" />
+              <circle cx="19" cy="10" r="2" />
+            </svg>
+            <div>HIRING<span>HUB</span><small>Tình hình tuyển dụng</small></div>
+          </div>
+          {!user && <div className="tagline">Grow Together • Shine Together</div>}
           {user && (
             <nav className="tabs">
               {OBJECTS.map((o) => (
