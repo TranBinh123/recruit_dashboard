@@ -1,4 +1,6 @@
 import { notFound } from 'next/navigation';
+import { AlarmClock, Briefcase, Building2, CalendarDays, FileText, Filter, Gauge, Share2, TrendingUp, Users } from 'lucide-react';
+import { SectionTitle } from '../../../components/SectionTitle';
 import Link from 'next/link';
 import { getCurrentUser } from '../../../lib/auth';
 import { scopeCandidates } from '../../../lib/rbac';
@@ -81,7 +83,7 @@ export default async function ObjectDashboard({ params, searchParams }: { params
 
       <div className="grid-2">
         <section className="card">
-          <h3>Phễu tuyển dụng</h3>
+          <SectionTitle icon={Filter}>Phễu tuyển dụng</SectionTitle>
           <p className="hint">Bấm vào một mốc để xem danh sách ứng viên đã đạt mốc đó.</p>
           {fun.map((row) => (
             <Link key={row.stage} href={withParams(path, sp, { stage: row.stage })} style={{ textDecoration: 'none', color: 'inherit' }}>
@@ -96,7 +98,7 @@ export default async function ObjectDashboard({ params, searchParams }: { params
         </section>
 
         <section className="card">
-          <h3>Hồ sơ theo tuần</h3>
+          <SectionTitle icon={TrendingUp}>Hồ sơ theo tuần</SectionTitle>
           <p className="hint">Số hồ sơ mới theo ngày nhận, gom theo tuần.</p>
           <TimeChart data={series} color={color} />
         </section>
@@ -104,7 +106,7 @@ export default async function ObjectDashboard({ params, searchParams }: { params
 
       {stage && (
         <section className="card" style={{ marginBottom: 14 }}>
-          <h3>Ứng viên đã đạt mốc "{stage}" ({fmtInt(stageNames.length)})</h3>
+          <SectionTitle icon={Users}>Ứng viên đã đạt mốc "{stage}" ({fmtInt(stageNames.length)})</SectionTitle>
           <p className="hint">Bấm vào tên để mở module HR Data với chi tiết hồ sơ.</p>
           {stageNames.length ? (
             <div className="names">
@@ -120,22 +122,22 @@ export default async function ObjectDashboard({ params, searchParams }: { params
 
       <div className="grid-2">
         <section className="card">
-          <h3>Theo bộ phận</h3>
+          <SectionTitle icon={Building2}>Theo bộ phận</SectionTitle>
           <Bars rows={depts} max={maxDept} />
         </section>
         <section className="card">
-          <h3>Theo vị trí ứng tuyển</h3>
+          <SectionTitle icon={Briefcase}>Theo vị trí ứng tuyển</SectionTitle>
           <Bars rows={positions} max={maxPos} />
         </section>
       </div>
 
       <div className="grid-2">
         <section className="card">
-          <h3>Nguồn ứng viên</h3>
+          <SectionTitle icon={Share2}>Nguồn ứng viên</SectionTitle>
           <SourceDonut data={sources} />
         </section>
         <section className="card">
-          <h3>Lịch phỏng vấn</h3>
+          <SectionTitle icon={CalendarDays}>Lịch phỏng vấn</SectionTitle>
           <p className="hint">Số ứng viên theo ngày phỏng vấn.</p>
           {cal.length ? (
             <div className="table-wrap" style={{ maxHeight: 240 }}>
@@ -157,14 +159,14 @@ export default async function ObjectDashboard({ params, searchParams }: { params
 
       <div className="grid-2">
         <section className="card">
-          <h3>Chỉ số chính</h3>
+          <SectionTitle icon={Gauge}>Chỉ số chính</SectionTitle>
           <div className="grid-kpi" style={{ marginBottom: 0 }}>
             <Kpi label="Thời gian tuyển TB" value={fmtDays(m.avgTimeToHire)} sub={`Tính trên ${m.hiresWithDates} người đã nhận việc`} />
             <Kpi label="Tỷ lệ nhận việc" value={fmtPct(m.acceptanceRate)} sub="Nhận việc / (nhận việc + không nhận việc)" />
           </div>
         </section>
         <section className="card">
-          <h3>Hồ sơ trễ hạn ({fmtInt(late.length)})</h3>
+          <SectionTitle icon={AlarmClock}>Hồ sơ trễ hạn ({fmtInt(late.length)})</SectionTitle>
           {late.length ? (
             <div className="table-wrap" style={{ maxHeight: 240 }}>
               <table>
@@ -185,7 +187,7 @@ export default async function ObjectDashboard({ params, searchParams }: { params
         </section>
       </div>
       <section className="card" style={{ marginTop: 14 }}>
-        <h3>Biên bản phỏng vấn</h3>
+        <SectionTitle icon={FileText}>Biên bản phỏng vấn</SectionTitle>
         <p className="hint">Chỗ dành sẵn cho tính năng ghi biên bản bằng giọng nói. Nội dung sẽ làm sau.</p>
         <div className="empty">Chưa mở</div>
       </section>

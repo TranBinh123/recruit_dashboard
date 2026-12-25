@@ -1,4 +1,6 @@
 import { getCurrentUser } from '../../lib/auth';
+import { Bell, RefreshCw, ScrollText, Users } from 'lucide-react';
+import { SectionTitle } from '../../components/SectionTitle';
 import { canManageSettings } from '../../lib/rbac';
 import { getSnapshot } from '../../lib/store';
 import { listAudit } from '../../lib/audit';
@@ -75,7 +77,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
 
       <div className="grid-2">
         <section className="card">
-          <h3>Đồng bộ Google Sheet</h3>
+          <SectionTitle icon={RefreshCw}>Đồng bộ Google Sheet</SectionTitle>
           <p className="hint">Lấy dữ liệu từ tab Data, làm sạch, lưu vào hệ thống.</p>
           <p>Lần đồng bộ gần nhất: <strong>{fmtDateTime(snap.syncedAt)}</strong>{snap.syncedBy ? ` (bởi ${snap.syncedBy})` : ''}</p>
           <p>Số dòng ứng viên: <strong>{fmtInt(snap.candidates.length)}</strong></p>
@@ -90,7 +92,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
         </section>
 
         <section className="card">
-          <h3>Ngưỡng cảnh báo trễ</h3>
+          <SectionTitle icon={Bell}>Ngưỡng cảnh báo trễ</SectionTitle>
           <p className="hint">Dùng để đánh dấu hồ sơ trễ trên dashboard và trang HR Data.</p>
           <ActionForm action={saveAlertsAction} className="alert-form">
             <label>Phỏng vấn (ngày kể từ ngày nhận HS)
@@ -108,7 +110,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
       </div>
 
       <section className="card" style={{ marginBottom: 16 }}>
-        <h3>Người dùng</h3>
+        <SectionTitle icon={Users}>Người dùng</SectionTitle>
         <p className="hint">Chỉ email trong danh sách này mới đăng nhập được. Thay đổi có hiệu lực ở lần truy cập tiếp theo.</p>
         <div className="table-wrap" style={{ marginBottom: 16 }}>
           <table>
@@ -162,7 +164,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
       </section>
 
       <section className="card" style={{ marginTop: 16 }}>
-        <h3>Nhật ký truy cập (giữ 31 ngày)</h3>
+        <SectionTitle icon={ScrollText}>Nhật ký truy cập (giữ 31 ngày)</SectionTitle>
         {audit.length ? (
           <div className="table-wrap" style={{ maxHeight: 360 }}>
             <table>

@@ -1,6 +1,6 @@
 import './globals.css';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import { NavTabs } from '../components/NavTabs';
 import { OBJECTS, OBJECT_COLORS, OBJECT_LABELS } from '../lib/domain';
 import { SLUG } from '../lib/params';
 import { getCurrentUser } from '../lib/auth';
@@ -38,13 +38,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           )}
           {user && (
             <nav className="tabs">
-              {OBJECTS.map((o) => (
-                <Link key={o} className="tab" href={`/o/${SLUG[o]}`} style={{ ['--obj' as string]: OBJECT_COLORS[o] }}>
-                  {OBJECT_LABELS[o]}
-                </Link>
-              ))}
-              <Link className="tab plain" href="/du-lieu">HR Data</Link>
-              {user.role === 'admin' && <Link className="tab plain" href="/admin">Quản trị</Link>}
+              <NavTabs
+                items={[
+                  ...OBJECTS.map((o) => ({ href: `/o/${SLUG[o]}`, label: OBJECT_LABELS[o], color: OBJECT_COLORS[o] })),
+                  { href: '/du-lieu', label: 'HR Data' },
+                  ...(user.role === 'admin' ? [{ href: '/admin', label: 'Quản trị' }] : []),
+                ]}
+              />
               <form action={logoutAction}>
                 <button className="tab logout" type="submit">Đăng xuất</button>
               </form>
