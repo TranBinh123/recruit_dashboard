@@ -84,9 +84,29 @@ button.tab { border: 0; cursor: pointer; font: inherit; }
 .tagline .gold { color: var(--gold); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand span { color: var(--gold); }
+/* Chuyển động: thẻ đăng nhập trượt lên nhẹ khi mở trang; nút phản hồi khi bấm */
+@keyframes login-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.login-card { animation: login-rise 600ms var(--ease-out) both; }
+.login-submit:active { transform: scale(0.98); }
+.login-submit { transition: background-color 180ms var(--ease-out), transform 120ms var(--ease-out); }
+
+/* Điện thoại: ảnh nền riêng (public/login-bg-mobile.jpg), thẻ nằm dưới, không dùng 100vw để tránh tràn ngang */
 @media (max-width: 860px) {
-  .login-hero { grid-template-columns: 1fr; padding: 32px 16px; }
-  .login-card { grid-column: auto; justify-self: stretch; max-width: none; }
+  .login-hero {
+    width: auto; margin: -20px -20px -48px; min-height: calc(100vh - 110px); padding: 40px 16px 32px;
+    grid-template-columns: 1fr; align-content: end;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.35)), url('/login-bg-mobile.jpg') center top / cover no-repeat, linear-gradient(135deg, #bfdbfe, #fde68a);
+  }
+  .login-card { grid-column: auto; justify-self: stretch; max-width: none; padding: 24px 20px; }
+  .tagline { font-size: clamp(15px, 4.6vw, 20px); white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-card { animation: none; }
+  .login-submit, .login-submit:active { transition: none; transform: none; }
 }
 .tab.plain.active { background: #fff; color: var(--brand); }
 
