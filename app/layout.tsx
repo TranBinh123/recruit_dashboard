@@ -7,6 +7,10 @@ import { getCurrentUser } from '../lib/auth';
 import { canSeeAll } from '../lib/rbac';
 import { getSnapshot } from '../lib/store';
 import { logoutAction } from './logout-action';
+import { Dancing_Script } from 'next/font/google';
+
+// Font viết tay cho dòng tagline trên thanh trên (chỉ áp dụng cho tagline).
+const hand = Dancing_Script({ subsets: ['latin'], weight: ['500', '700'] });
 
 export const metadata = { title: 'HIRING HUB · Tình hình tuyển dụng' };
 export const dynamic = 'force-dynamic';
@@ -27,7 +31,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             </svg>
             <div>HIRING<span>HUB</span><small>Tình hình tuyển dụng</small></div>
           </div>
-          {!user && <div className="tagline">Grow Together • Shine Together</div>}
+          {!user && (
+            <div className={`tagline ${hand.className}`}>
+              Grow Together • <span className="gold">Shine Together</span>
+            </div>
+          )}
           {user && (
             <nav className="tabs">
               {OBJECTS.map((o) => (
