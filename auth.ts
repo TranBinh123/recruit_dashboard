@@ -5,32 +5,35 @@ import { authConfig } from './auth.config';
 import { pool } from './lib/db';
 import type { Role } from './lib/rbac';
 
+const MAX_FAILED_ATTEMPTS = 5;
+
 interface AppUserRow {
   email: string;
   role: Role;
   departments: string[];
   active: boolean;
   password_hash: string | null;
+  locked: boolean;
 }
 
 // So sánh với hash giả khi không có tài khoản, để thời gian phản hồi không lộ ID có tồn tại hay không.
 const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', 10);
 
-// Chỉ tài khoản có trong app_users, đang active, mới được cấp phiên.
+// Quyền được tra lại từ DB ở mỗi lần truy cập, nên đổi hoặc khóa có hiệu lực ngay ở lần tải trang kế tiếp.
 async function findAppUser(id: string): Promise<AppUserRow | null> {
   const { rows } = await pool.query<AppUserRow>(
-    'SELECT email, role, departments, active, password_hash FROM app_users WHERE email = $1',
+    'SELECT email, role, departments, active, password_hash, locked_at IS NOT NULL AS locked FROM app_users WHERE email = $1',
     [id.toLowerCase()],
   );
   const row = rows[0];
-  return row && row.active ? row : null;
+  return row && row.active && !row.locked ? row : null;
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   providers: [
     ...authConfig.providers,
-    // Tài khoản do Admin cấp: ID đăng nhập + mật khẩu.
+    // Tài khoản do Admin cấp: ID đăng nhập + mật khẩu. Sai quá nhiều lần sẽ bị khóa tạm, Admin mở khóa.
     Credentials({
       id: 'password',
       name: 'ID và mật khẩu',
@@ -39,13 +42,30 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const id = String(credentials?.id ?? '').trim().toLowerCase();
         const password = String(credentials?.password ?? '');
         if (!id || !password) return null;
+
         const { rows } = await pool.query<AppUserRow>(
-          'SELECT email, role, departments, active, password_hash FROM app_users WHERE email = $1',
+          'SELECT email, role, departments, active, password_hash, locked_at IS NOT NULL AS locked FROM app_users WHERE email = $1',
           [id],
         );
         const row = rows[0];
+        if (row?.locked) return null; // đang khóa tạm: không so mật khẩu nữa
+
         const ok = await bcrypt.compare(password, row?.password_hash ?? DUMMY_HASH);
-        if (!row || !row.active || !row.password_hash || !ok) return null;
+        if (!row) return null;
+        if (!ok) {
+          // Đếm sai trong một câu lệnh, tránh hai lần thử song song làm lệch bộ đếm.
+          await pool.query(
+            `UPDATE app_users
+                SET failed_attempts = failed_attempts + 1,
+                    locked_at = CASE WHEN failed_attempts + 1 >= $2 THEN now() ELSE NULL END
+              WHERE email = $1`,
+            [id, MAX_FAILED_ATTEMPTS],
+          );
+          return null;
+        }
+        if (!row.active || !row.password_hash) return null;
+
+        await pool.query('UPDATE app_users SET failed_attempts = 0 WHERE email = $1', [id]);
         return { id: row.email, email: row.email, name: row.email };
       },
     }),
@@ -59,7 +79,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return (await findAppUser(id)) !== null;
     },
     async jwt({ token, user }) {
-      // Lấy role mỗi lần đăng nhập. Đổi vai trò trong DB có hiệu lực ở lần đăng nhập sau.
       const id = (user?.email ?? token.email ?? '') as string;
       if (id) {
         const row = await findAppUser(id);

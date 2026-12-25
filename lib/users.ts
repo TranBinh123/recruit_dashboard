@@ -3,26 +3,20 @@ import { pool } from './db';
 import { Role } from './rbac';
 
 export interface AppUser {
-  email: string;
+  email: string; // ID đăng nhập (tên tài khoản hoặc email)
   role: Role;
   departments: string[];
   active: boolean;
-  pending?: boolean; // tự đăng ký, chưa được Admin duyệt
+  locked?: boolean; // tạm khóa do đăng nhập sai quá nhiều lần
 }
 
 export async function listUsers(): Promise<AppUser[]> {
   if (!process.env.POSTGRES_URL) return [];
   const { rows } = await pool.query<AppUser>(
-    `SELECT email, role, departments, active,
-            (requested_at IS NOT NULL AND NOT active) AS pending
-       FROM app_users ORDER BY pending DESC, role, email`,
+    `SELECT email, role, departments, active, locked_at IS NOT NULL AS locked
+       FROM app_users ORDER BY role, email`,
   );
   return rows;
-}
-
-// Xóa bản ghi quyền truy cập. Nhật ký (audit_log) vẫn giữ nguyên.
-export async function deleteUser(email: string): Promise<void> {
-  await pool.query('DELETE FROM app_users WHERE email = $1', [email.toLowerCase()]);
 }
 
 export async function userExists(email: string): Promise<boolean> {
@@ -30,13 +24,22 @@ export async function userExists(email: string): Promise<boolean> {
   return (rowCount ?? 0) > 0;
 }
 
+// Xóa bản ghi quyền truy cập. Nhật ký (audit_log) vẫn giữ nguyên.
+export async function deleteUser(email: string): Promise<void> {
+  await pool.query('DELETE FROM app_users WHERE email = $1', [email.toLowerCase()]);
+}
+
+// Mở khóa tạm do đăng nhập sai và đặt lại bộ đếm.
+export async function unlockUser(email: string): Promise<void> {
+  await pool.query('UPDATE app_users SET failed_attempts = 0, locked_at = NULL WHERE email = $1', [email.toLowerCase()]);
+}
+
 // passwordHash = undefined thì giữ mật khẩu cũ; có giá trị thì đặt lại mật khẩu.
 export async function upsertUser(u: AppUser, passwordHash?: string): Promise<void> {
-  // Khi Admin lưu, bản ghi không còn ở trạng thái chờ duyệt.
   await pool.query(
     `INSERT INTO app_users (email, role, departments, active, password_hash)
      VALUES ($1, $2, $3, $4, $5)
-     ON CONFLICT (email) DO UPDATE SET role = $2, departments = $3, active = $4, requested_at = NULL,
+     ON CONFLICT (email) DO UPDATE SET role = $2, departments = $3, active = $4,
        password_hash = COALESCE($5, app_users.password_hash)`,
     [u.email, u.role, u.departments, u.active, passwordHash ?? null],
   );

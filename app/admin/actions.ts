@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { getCurrentUser } from '../../lib/auth';
 import { canManageSettings, Role } from '../../lib/rbac';
 import bcrypt from 'bcryptjs';
-import { upsertUser, deleteUser, userExists } from '../../lib/users';
+import { upsertUser, deleteUser, userExists, unlockUser } from '../../lib/users';
 import { saveAlertSettings, ALERT_LIMITS } from '../../lib/settings';
 import { recordAudit } from '../../lib/audit';
 import { getSnapshot } from '../../lib/store';
@@ -70,6 +70,16 @@ export async function deleteUserAction(formData: FormData) {
   await deleteUser(email);
   await recordAudit(admin.email, 'admin_change', `Xóa tài khoản ${email}`);
   back(`Đã xóa ${email}`, true);
+}
+
+export async function unlockUserAction(formData: FormData) {
+  const admin = await requireAdmin();
+  const email = String(formData.get('email') ?? '').trim().toLowerCase();
+  if (!ID_RE.test(email)) back('ID không hợp lệ', false);
+
+  await unlockUser(email);
+  await recordAudit(admin.email, 'admin_change', `Mở khóa đăng nhập ${email}`);
+  back(`Đã mở khóa ${email}`, true);
 }
 
 export async function saveAlertsAction(formData: FormData) {

@@ -6,12 +6,16 @@ CREATE TABLE IF NOT EXISTS app_users (
   departments  text[] NOT NULL DEFAULT '{}',   -- dùng khi role = 'dept'
   active       boolean NOT NULL DEFAULT true,
   created_at   timestamptz NOT NULL DEFAULT now(),
-  requested_at timestamptz                     -- có giá trị khi người dùng tự đăng ký, chờ Admin duyệt
+  password_hash text,                          -- bcrypt, do Admin đặt
+  failed_attempts int NOT NULL DEFAULT 0,      -- số lần đăng nhập sai liên tiếp
+  locked_at    timestamptz                     -- có giá trị khi bị khóa tạm (sai quá 5 lần)
 );
 
 -- Nếu bảng đã tồn tại, chạy từng lệnh riêng (Neon SQL Editor):
--- ALTER TABLE app_users ADD COLUMN IF NOT EXISTS requested_at timestamptz;
--- ALTER TABLE app_users ADD COLUMN IF NOT EXISTS password_hash text;   -- bcrypt, do Admin đặt
+-- ALTER TABLE app_users ADD COLUMN IF NOT EXISTS password_hash text;
+-- ALTER TABLE app_users ADD COLUMN IF NOT EXISTS failed_attempts int NOT NULL DEFAULT 0;
+-- ALTER TABLE app_users ADD COLUMN IF NOT EXISTS locked_at timestamptz;
+-- ALTER TABLE app_users DROP COLUMN IF EXISTS requested_at;
 
 CREATE TABLE IF NOT EXISTS audit_log (
   id       bigserial PRIMARY KEY,

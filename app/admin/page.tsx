@@ -7,7 +7,7 @@ import { getAlertSettings } from '../../lib/settings';
 import { fmtDateTime, fmtInt } from '../../lib/format';
 import { SyncButton } from '../../components/SyncButton';
 import { ActionForm, PendingButton } from '../../components/ActionForm';
-import { saveUserAction, saveAlertsAction, deleteUserAction } from './actions';
+import { saveUserAction, saveAlertsAction, deleteUserAction, unlockUserAction } from './actions';
 import { OBJECT_LABELS } from '../../lib/domain';
 
 export const dynamic = 'force-dynamic';
@@ -122,7 +122,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
                   <td><span className="pill">{ROLE_LABEL[u.role]}</span></td>
                   <td style={{ whiteSpace: 'normal', maxWidth: 360 }}>{u.role === 'dept' ? u.departments.join(', ') || '—' : 'Tất cả'}</td>
                   <td>
-                    {u.pending ? <span className="pill warn">Chờ duyệt</span>
+                    {u.locked ? <span className="pill warn">Tạm khóa (sai mật khẩu)</span>
                       : u.active ? <span className="pill ok">Hoạt động</span>
                       : <span className="pill bad">Đã khóa</span>}
                   </td>
@@ -130,6 +130,12 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
                     <details>
                       <summary className="link">Sửa</summary>
                       <UserForm email={u.email} role={u.role} departments={u.departments} active={u.active} known={known} />
+                      {u.locked && (
+                        <ActionForm action={unlockUserAction} className="user-form" style={{ marginTop: 8 }}>
+                          <input type="hidden" name="email" value={u.email} />
+                          <PendingButton label="Mở khóa đăng nhập" pendingLabel="Đang mở khóa..." />
+                        </ActionForm>
+                      )}
                       <ActionForm action={deleteUserAction} className="user-form" style={{ marginTop: 8 }}>
                         <input type="hidden" name="email" value={u.email} />
                         <label className="check">
