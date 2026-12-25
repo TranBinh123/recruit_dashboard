@@ -25,12 +25,19 @@ export async function deleteUser(email: string): Promise<void> {
   await pool.query('DELETE FROM app_users WHERE email = $1', [email.toLowerCase()]);
 }
 
-export async function upsertUser(u: AppUser): Promise<void> {
+export async function userExists(email: string): Promise<boolean> {
+  const { rowCount } = await pool.query('SELECT 1 FROM app_users WHERE email = $1', [email.toLowerCase()]);
+  return (rowCount ?? 0) > 0;
+}
+
+// passwordHash = undefined thì giữ mật khẩu cũ; có giá trị thì đặt lại mật khẩu.
+export async function upsertUser(u: AppUser, passwordHash?: string): Promise<void> {
   // Khi Admin lưu, bản ghi không còn ở trạng thái chờ duyệt.
   await pool.query(
-    `INSERT INTO app_users (email, role, departments, active)
-     VALUES ($1, $2, $3, $4)
-     ON CONFLICT (email) DO UPDATE SET role = $2, departments = $3, active = $4, requested_at = NULL`,
-    [u.email, u.role, u.departments, u.active],
+    `INSERT INTO app_users (email, role, departments, active, password_hash)
+     VALUES ($1, $2, $3, $4, $5)
+     ON CONFLICT (email) DO UPDATE SET role = $2, departments = $3, active = $4, requested_at = NULL,
+       password_hash = COALESCE($5, app_users.password_hash)`,
+    [u.email, u.role, u.departments, u.active, passwordHash ?? null],
   );
 }

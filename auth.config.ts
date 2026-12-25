@@ -1,4 +1,4 @@
-// Cấu hình an toàn cho Edge (middleware): không import database hay firebase-admin.
+// Cấu hình an toàn cho Edge (middleware): không import database.
 import type { NextAuthConfig } from 'next-auth';
 import Google from 'next-auth/providers/google';
 

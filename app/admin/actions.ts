@@ -3,13 +3,16 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { getCurrentUser } from '../../lib/auth';
 import { canManageSettings, Role } from '../../lib/rbac';
-import { upsertUser, deleteUser } from '../../lib/users';
+import bcrypt from 'bcryptjs';
+import { upsertUser, deleteUser, userExists } from '../../lib/users';
 import { saveAlertSettings, ALERT_LIMITS } from '../../lib/settings';
 import { recordAudit } from '../../lib/audit';
 import { getSnapshot } from '../../lib/store';
 
 const ROLES: Role[] = ['admin', 'hr', 'dept'];
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// ID đăng nhập: tên tài khoản (chữ thường, số, . _ -) hoặc email.
+const ID_RE = /^[a-z0-9][a-z0-9._-]{2,63}$|^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_PASSWORD = 8;
 
 // Quyền được kiểm tra lại ở đây, không tin form từ trình duyệt.
 async function requireAdmin() {
@@ -26,7 +29,7 @@ function back(msg: string, ok: boolean): never {
 export async function saveUserAction(formData: FormData) {
   const admin = await requireAdmin();
   const email = String(formData.get('email') ?? '').trim().toLowerCase();
-  if (!EMAIL_RE.test(email)) back('Email không hợp lệ', false);
+  if (!ID_RE.test(email)) back('ID không hợp lệ (chữ thường, số, . _ -, tối thiểu 3 ký tự, hoặc email)', false);
 
   const role = String(formData.get('role') ?? '') as Role;
   if (!ROLES.includes(role)) back('Vai trò không hợp lệ', false);
@@ -45,16 +48,22 @@ export async function saveUserAction(formData: FormData) {
     back('Tài khoản bộ phận cần ít nhất một bộ phận', false);
   }
 
-  await upsertUser({ email, role, departments, active });
+  // Mật khẩu: bắt buộc khi tạo mới, tùy chọn khi sửa (để trống = giữ nguyên).
+  const password = String(formData.get('password') ?? '');
+  if (password && password.length < MIN_PASSWORD) back(`Mật khẩu cần ít nhất ${MIN_PASSWORD} ký tự`, false);
+  if (!password && !(await userExists(email))) back('Tài khoản mới cần đặt mật khẩu', false);
+  const passwordHash = password ? await bcrypt.hash(password, 10) : undefined;
+
+  await upsertUser({ email, role, departments, active }, passwordHash);
   await recordAudit(admin.email, 'admin_change',
-    `${email}: vai trò ${role}, ${active ? 'đang hoạt động' : 'đã khóa'}, bộ phận: ${departments.join('; ') || '(không)'}`);
+    `${email}: vai trò ${role}, ${active ? 'đang hoạt động' : 'đã khóa'}, bộ phận: ${departments.join('; ') || '(không)'}${passwordHash ? ', đặt mật khẩu' : ''}`);
   back(`Đã lưu ${email}`, true);
 }
 
 export async function deleteUserAction(formData: FormData) {
   const admin = await requireAdmin();
   const email = String(formData.get('email') ?? '').trim().toLowerCase();
-  if (!EMAIL_RE.test(email)) back('Email không hợp lệ', false);
+  if (!ID_RE.test(email)) back('ID không hợp lệ', false);
   if (formData.get('confirm') !== 'on') back('Cần tick xác nhận trước khi xóa', false);
   if (email === admin.email.toLowerCase()) back('Không thể xóa chính tài khoản của bạn', false);
 

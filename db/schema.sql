@@ -9,8 +9,9 @@ CREATE TABLE IF NOT EXISTS app_users (
   requested_at timestamptz                     -- có giá trị khi người dùng tự đăng ký, chờ Admin duyệt
 );
 
--- Nếu bảng đã tồn tại, chạy riêng lệnh này:
+-- Nếu bảng đã tồn tại, chạy từng lệnh riêng (Neon SQL Editor):
 -- ALTER TABLE app_users ADD COLUMN IF NOT EXISTS requested_at timestamptz;
+-- ALTER TABLE app_users ADD COLUMN IF NOT EXISTS password_hash text;   -- bcrypt, do Admin đặt
 
 CREATE TABLE IF NOT EXISTS audit_log (
   id       bigserial PRIMARY KEY,

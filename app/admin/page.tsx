@@ -23,8 +23,11 @@ function UserForm({ email, role, departments, active, known, isNew }: {
 }) {
   return (
     <ActionForm action={saveUserAction} className="user-form">
-      <label>Email
-        <input name="email" type="email" defaultValue={email ?? ''} readOnly={!isNew} required placeholder="ten@congty.com" />
+      <label>ID đăng nhập
+        <input name="email" type="text" defaultValue={email ?? ''} readOnly={!isNew} required placeholder="ví dụ: bep-cafe hoặc email" />
+      </label>
+      <label>{isNew ? 'Mật khẩu ban đầu (tối thiểu 8 ký tự)' : 'Đặt lại mật khẩu (để trống nếu không đổi)'}
+        <input name="password" type="password" minLength={8} required={isNew} autoComplete="new-password" />
       </label>
       <label>Vai trò
         <select name="role" defaultValue={role}>
