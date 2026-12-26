@@ -324,3 +324,15 @@ details[open] > summary.link { margin-bottom: 4px; }
 .legend-row { transition: background-color var(--t-fast) var(--ease-out), border-color var(--t-base) var(--ease-out), transform var(--t-fast) var(--ease-out); }
 .late-donut .recharts-sector { transition: opacity var(--t-base) var(--ease-out); }
 .late-donut:has(.recharts-sector:hover) .recharts-sector:not(:hover) { opacity: 0.4; }
+
+/* Thanh trên đứng yên khi cuộn; cao hơn khung nổi của lịch và tiêu đề bảng */
+.topbar { position: sticky; top: 0; z-index: 30; box-shadow: var(--shadow-md); }
+html { scroll-padding-top: 130px; } /* phần tử được focus không bị thanh trên che */
+/* Màn hình hẹp: các tab nằm một hàng, vuốt ngang, để thanh trên không chiếm nhiều chỗ */
+@media (max-width: 860px) {
+  .topbar { padding: 8px 12px; gap: 6px; }
+  .brand small { display: none; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding: 2px; scrollbar-width: none; }
+  .tabs .tab { white-space: nowrap; }
+  .tabs > * { flex-shrink: 0; }
+}
