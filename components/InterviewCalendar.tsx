@@ -46,8 +46,7 @@ export function InterviewCalendar({ days, today, path, params }: {
               <span>{day}</span>
               {n ? <small>{n} UV</small> : null}
               {people && (
-                // Ba cột đầu mở sang phải, ba cột cuối mở sang trái để không tràn màn hình
-                <ul className={['cal-pop', i % 7 < 3 ? 'left' : i % 7 > 3 ? 'right' : 'center'].join(' ')}>
+                <ul className="cal-pop">
                   {people.map((u) => <li key={u.code}>{u.name} - {u.department || 'Chưa rõ bộ phận'}</li>)}
                 </ul>
               )}

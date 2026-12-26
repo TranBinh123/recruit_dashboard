@@ -297,24 +297,17 @@ details[open] > summary.link { margin-bottom: 4px; }
 .cal-day small { display: block; font-size: 11px; color: #78350f; }
 .cal-day.has-pv { background: #fef3c7; border-color: #fde68a; }
 .cal-day.today { border: 2px solid var(--obj, var(--accent)); font-weight: 700; }
-.cal-day { position: relative; }
+.cal { position: relative; }
 .cal-day.has-pv { cursor: pointer; }
+/* Danh sách rộng bằng cả lịch (nên không tràn màn hình), nằm ngay dưới ngày được chọn */
 .cal-pop {
-  display: none; position: absolute; top: 100%; z-index: 10; width: max-content; max-width: min(280px, 70vw); max-height: 220px; overflow: auto;
-  margin: 0; padding: 8px 12px; list-style: none; text-align: left; font-size: 12px; font-weight: 400; color: var(--ink);
+  display: none; position: absolute; left: 0; right: 0; z-index: 10; max-height: 280px; overflow: auto;
+  margin: 0; padding: 12px 18px 12px 34px; list-style: disc; text-align: left; font-size: 13px; font-weight: 400; color: var(--ink);
   background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-md);
 }
-.cal-pop.left { left: 0; }
-.cal-pop.right { right: 0; }
-.cal-pop.center { left: 50%; transform: translateX(-50%); }
-.cal-pop li { padding: 2px 0; }
+.cal-pop li { padding: 4px 0; }
+.cal-pop li::marker { color: var(--obj, var(--accent)); }
 .cal-day:hover .cal-pop, .cal-day:focus-within .cal-pop { display: block; }
-/* Màn hình hẹp: danh sách trải theo bề ngang cả lịch, nằm ngay dưới ngày được chọn */
-@media (max-width: 640px) {
-  .cal { position: relative; }
-  .cal-day { position: static; }
-  .cal-pop.left, .cal-pop.center, .cal-pop.right { top: auto; left: 0; right: 0; width: auto; max-width: none; transform: none; }
-}
 /* Thẻ có hiệu ứng vào trang tạo lớp riêng: nâng thẻ đang mở danh sách lên trên các thẻ sau */
 .card:has(.cal-day.has-pv:hover), .card:has(.cal-day.has-pv:focus) { position: relative; z-index: 20; }
 .stage-title { margin: 4px 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
