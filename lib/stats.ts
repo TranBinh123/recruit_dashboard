@@ -1,5 +1,5 @@
-import { Candidate, reachedStage, stageIndex, computeAlert, isRejected, isWithdrawn, daysBetween, startOfDay } from './candidate';
-import { ObjectType, FUNNEL, Stage, AlertSettings, ALERT_DEFAULTS } from './domain';
+import { Candidate, reachedStage, stageIndex, isRejected, isWithdrawn, daysBetween, startOfDay } from './candidate';
+import { ObjectType, FUNNEL, Stage } from './domain';
 
 export interface Filters {
   object?: ObjectType;
@@ -133,11 +133,11 @@ export function keyMetrics(list: Candidate[]) {
   return { avgTimeToHire, acceptanceRate, hiresWithDates: hires.length };
 }
 
-// Danh sách ứng viên đang trễ, dùng cho module "Hồ sơ trễ hạn" và panel admin
-export function delayed(list: Candidate[], today: Date, settings: AlertSettings = ALERT_DEFAULTS) {
-  return list
-    .map((c) => ({ candidate: c, alert: computeAlert(c, today, settings) }))
-    .filter((x) => x.alert !== '');
+// Ô của lịch tháng, tuần bắt đầu từ thứ Hai; null là ô trống đầu tháng. month tính từ 0.
+export function monthCells(year: number, month: number): (number | null)[] {
+  const lead = (new Date(year, month, 1).getDay() + 6) % 7;
+  const length = new Date(year, month + 1, 0).getDate();
+  return [...Array(lead).fill(null), ...Array.from({ length }, (_, i) => i + 1)];
 }
 
 // Ứng viên ở một mốc phễu (để bấm vào phễu xem tên)

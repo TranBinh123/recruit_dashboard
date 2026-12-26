@@ -1,10 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Candidate, currentDelay, todayVN } from './candidate';
+import { Candidate, computeAlert, currentDelay, todayVN } from './candidate';
 import { ALERT_DEFAULTS as S } from './domain';
 import { lateApi, lateQuery, lateReport } from './late';
 import { sampleCandidates } from './sample';
-import { delayed } from './stats';
 import type { CurrentUser } from './rbac';
 
 const D = (y: number, m: number, d: number) => new Date(y, m - 1, d);
@@ -96,7 +95,7 @@ test('số liệu dữ liệu mẫu (ngày tính 26/12/2026)', () => {
   const got = (['co_huu', 'dich_vu', 'dich_vu_tet'] as const).map((o) => {
     const sub = list.filter((c) => c.object === o);
     const r = lateReport(sub, today, S, lateQuery({}));
-    assert.equal(r.late, delayed(sub, today, S).length); // khớp mục "Hồ sơ trễ hạn" sẵn có
+    assert.equal(r.late, sub.filter((c) => computeAlert(c, today, S)).length); // khớp cột Cảnh báo
     return [r.total, r.late, ...r.byType.map((t) => t.count)];
   });
   assert.deepEqual(got, EXPECTED);

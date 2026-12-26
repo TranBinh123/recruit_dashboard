@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { AlarmClock, Briefcase, Building2, CalendarDays, FileText, Filter, Gauge, Share2, TrendingUp, Users } from 'lucide-react';
+import { Briefcase, Building2, CalendarDays, FileText, Filter, Gauge, Share2, TrendingUp, Users } from 'lucide-react';
 import { SectionTitle } from '../../../components/SectionTitle';
 import Link from 'next/link';
 import { getCurrentUser } from '../../../lib/auth';
@@ -9,12 +9,13 @@ import type { CSSProperties } from 'react';
 import { OBJECT_COLORS, OBJECT_LABELS, FUNNEL } from '../../../lib/domain';
 import { getAlertSettings } from '../../../lib/settings';
 import { objectFromSlug, SLUG, filtersFromParams, stageFromParam, Raw } from '../../../lib/params';
-import { applyFilters, funnel, kpis, timeSeries, countBy, byPosition, calendar, keyMetrics, delayed, positionLabels } from '../../../lib/stats';
+import { applyFilters, funnel, kpis, timeSeries, countBy, byPosition, calendar, keyMetrics, positionLabels } from '../../../lib/stats';
 import { reachedStage, stageIndex, todayVN } from '../../../lib/candidate';
 import { recordAudit } from '../../../lib/audit';
 import { fmtDate, fmtDateTime, fmtInt, fmtPct, fmtDays, withParams } from '../../../lib/format';
 import { lateQuery, lateReport } from '../../../lib/late';
 import { LateStats } from '../../../components/LateStats';
+import { InterviewCalendar } from '../../../components/InterviewCalendar';
 import { FilterBar } from '../../../components/FilterBar';
 import { TimeChart, SourceDonut } from '../../../components/Charts';
 
@@ -46,7 +47,6 @@ export default async function ObjectDashboard({ params, searchParams }: { params
   const cal = calendar(list);
   const m = keyMetrics(list);
   const settings = await getAlertSettings();
-  const late = delayed(list, today, settings);
   const lateQ = lateQuery(sp);
   const report = lateReport(list, today, settings, lateQ);
   const stage = stageFromParam(Array.isArray(sp.stage) ? sp.stage[0] : sp.stage);
@@ -76,7 +76,7 @@ export default async function ObjectDashboard({ params, searchParams }: { params
         basePath={path}
         values={{ from: sp.from as string, to: sp.to as string, department: sp.department as string, position: sp.position as string, source: sp.source as string }}
         options={options}
-        hidden={{ stage: stage, ltype: lateQ.type }}
+        hidden={{ stage: stage, ltype: lateQ.type, cal: sp.cal as string | undefined }}
       />
 
       <div className="grid-kpi">
@@ -171,26 +171,11 @@ export default async function ObjectDashboard({ params, searchParams }: { params
           </div>
         </section>
         <section className="card">
-          <SectionTitle icon={AlarmClock}>Hồ sơ trễ hạn ({fmtInt(late.length)})</SectionTitle>
-          {late.length ? (
-            <div className="table-wrap" style={{ maxHeight: 240 }}>
-              <table>
-                <thead><tr><th>Mã UV</th><th>Họ và tên</th><th>Tiến độ</th><th>Cảnh báo</th></tr></thead>
-                <tbody>
-                  {late.slice(0, 50).map((x) => (
-                    <tr key={x.candidate.code}>
-                      <td>{x.candidate.code}</td>
-                      <td>{x.candidate.name}</td>
-                      <td>{x.candidate.status}</td>
-                      <td><span className="pill warn">{x.alert}</span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : <div className="empty">Không có hồ sơ trễ</div>}
+          <SectionTitle icon={CalendarDays}>Lịch tháng</SectionTitle>
+          <InterviewCalendar days={cal} today={today} path={path} params={sp} />
         </section>
       </div>
+
       <LateStats report={report} query={lateQ} path={path} params={sp} slug={slug} />
 
       <section className="card" style={{ marginTop: 14 }}>

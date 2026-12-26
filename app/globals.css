@@ -268,6 +268,14 @@ details[open] > summary.link { margin-bottom: 4px; }
 .kpi.stat { display: block; color: inherit; text-decoration: none; box-shadow: none; }
 .kpi.stat .value { font-size: 28px; }
 .grid-stat.total { grid-template-columns: 1fr; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.cal-head .btn { padding: 6px 14px; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.cal-dow { color: var(--muted); font-size: 12px; font-weight: 600; }
+.cal-day { min-height: 42px; padding: 3px 0; border-radius: 8px; border: 1px solid var(--line); line-height: 1.3; }
+.cal-day small { display: block; font-size: 11px; color: #78350f; }
+.cal-day.has-pv { background: #fef3c7; border-color: #fde68a; }
+.cal-day.today { border: 2px solid var(--obj, var(--accent)); font-weight: 700; }
 .stage-title { margin: 4px 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .kpi.stat.active { border-color: var(--obj, var(--accent)); box-shadow: inset 0 0 0 1px var(--obj, var(--accent)); background: color-mix(in srgb, var(--obj, var(--accent)) 6%, #fff); }
 .kpi.stat:active { transform: scale(0.98); transition-duration: 80ms; }

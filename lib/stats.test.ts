@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Candidate, computeAlert, parseDate } from './candidate';
-import { funnel, kpis, keyMetrics, byPosition, timeSeries, applyFilters } from './stats';
+import { funnel, kpis, keyMetrics, byPosition, timeSeries, applyFilters, monthCells } from './stats';
 import { rowsToCandidates, missingColumns, COLUMN_MAP } from './sheetMapping';
 import { scopeCandidates, CurrentUser } from './rbac';
 
@@ -131,4 +131,11 @@ test('phân quyền: người dùng bộ phận chỉ thấy bộ phận đượ
   assert.equal(scopeCandidates(hr, list).length, 2);
   const none: CurrentUser = { email: 'n@x', role: 'dept', departments: [] };
   assert.equal(scopeCandidates(none, list).length, 0);
+});
+
+test('lịch tháng bắt đầu từ thứ Hai, đúng số ngày', () => {
+  const dec = monthCells(2026, 11); // 01/12/2026 là thứ Ba
+  assert.deepEqual(dec.slice(0, 2), [null, 1]);
+  assert.equal(dec.filter(Boolean).length, 31);
+  assert.equal(monthCells(2027, 1).filter(Boolean).length, 28);
 });

@@ -35,7 +35,7 @@ export function LateStats({ report, query, path, params, slug }: {
           report.total ? `${fmtPct(report.late / report.total, 1)} trên ${fmtInt(report.total)} hồ sơ` : 'Không có hồ sơ',
           !query.type, href({ ltype: undefined }))}
       </div>
-      <p className="stage-title">Đang trễ ở giai đoạn nào</p>
+      <p className="stage-title">Trễ ở các giai đoạn</p>
       <div className="grid-stat">
         {report.byType.map((t) =>
           card(t.type, LATE_TYPE_LABELS[t.type].label, t.count,
