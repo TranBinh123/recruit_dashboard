@@ -6,7 +6,7 @@ import { getSnapshot } from '../../lib/store';
 import { OBJECT_LABELS, OBJECTS, OBJECT_COLORS } from '../../lib/domain';
 import { getAlertSettings } from '../../lib/settings';
 import { objectFromSlug, SLUG, Raw } from '../../lib/params';
-import { startOfDay } from '../../lib/candidate';
+import { todayVN } from '../../lib/candidate';
 import { toRow } from '../../lib/rows';
 import { recordAudit } from '../../lib/audit';
 import { fmtDate, fmtInt, withParams } from '../../lib/format';
@@ -27,7 +27,7 @@ export default async function HrData({ searchParams }: { searchParams: Promise<R
   const q = one(sp.q);
   const dept = one(sp.department);
   const page = Math.max(1, Number(one(sp.page) ?? 1) || 1);
-  const today = startOfDay(new Date());
+  const today = todayVN();
 
   const scoped = scopeCandidates(user, (await getSnapshot()).candidates);
   let list = scoped.filter((c) => (object ? c.object === object : true));

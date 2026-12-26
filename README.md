@@ -44,6 +44,9 @@ lib/
 
 - Phễu theo đối tượng: Cơ hữu có "Gửi offer"; Dịch vụ không có "Gửi offer"; Dịch vụ Tết bỏ "Đạt sàng lọc".
 - Trạng thái → mốc: xem `STATUS_STAGE` trong `lib/domain.ts`. Trạng thái không có trong bảng thì suy ra từ ngày.
+- "Hôm nay" khi tính trễ lấy theo giờ Việt Nam.
+- Thống kê trễ hạn (dưới mục "Hồ sơ trễ hạn" ở mỗi dashboard): chỉ tính hồ sơ đang trễ (đúng cột Cảnh báo), chia theo giai đoạn phỏng vấn, trả biên bản, trình.
+- API: `GET /api/tre-han?object=co-huu|dich-vu|dich-vu-tet` kèm tùy chọn `from`, `to`, `department`, `position`, `source`, `ltype=interview|minutes|submit`, `lpage`.
 - Cảnh báo trễ: phỏng vấn 7 ngày từ ngày nhận HS; trả biên bản 1 ngày từ ngày PV; trình 1 ngày làm việc từ ngày nhận BB. Ngày lễ chưa tính.
 - Tỷ lệ nhận việc = nhận việc / (nhận việc + đạt nhưng không nhận việc).
 - Thời gian tuyển TB = ngày nhận việc − ngày nhận HS, chỉ tính người đã nhận việc có đủ hai ngày.

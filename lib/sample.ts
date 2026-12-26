@@ -52,7 +52,7 @@ export function sampleCandidates(count = 200, seed = 42): Candidate[] {
     const apply = day(today, applyOffset);
     const hasPV = !['Tiếp nhận hồ sơ', 'Bổ sung hồ sơ'].includes(status) && status !== 'Chờ phỏng vấn';
     const pv = hasPV ? day(apply, 3 + Math.floor(r() * 10)) : null;
-    const hasBB = ['Chờ biên bản PV', 'Chuẩn bị trình', 'Đã trình', 'Đã duyệt', 'Nhận việc', 'Đạt nhưng Không nhận việc', 'Gửi offer'].includes(status);
+    const hasBB = ['Chuẩn bị trình', 'Đã trình', 'Đã duyệt', 'Nhận việc', 'Đạt nhưng Không nhận việc', 'Gửi offer'].includes(status);
     const bb = hasBB && pv ? day(pv, 1) : null;
     const trinh = ['Đã trình', 'Đã duyệt', 'Nhận việc', 'Gửi offer', 'Đạt nhưng Không nhận việc'].includes(status) && bb ? day(bb, 1) : null;
     const hire = status === 'Nhận việc' && trinh ? day(trinh, 2 + Math.floor(r() * 6)) : null;

@@ -53,25 +53,43 @@ export function stageIndex(s: Stage): number {
   return STAGES.indexOf(s);
 }
 
-// Cảnh báo trễ: cùng logic cột "Cảnh báo" trong Sheet, hạn lấy từ settings.
-export function computeAlert(c: Candidate, today: Date, s: AlertSettings = ALERT_DEFAULTS): string {
-  if (!c.code || NO_ALERT_STATUSES.has(c.status) || c.submitDate) return '';
+export type LateType = 'interview' | 'minutes' | 'submit';
+export interface Delay {
+  type: LateType;
+  days: number; // trình: ngày làm việc; hai loại còn lại: ngày lịch
+}
+
+// Bước đang quá hạn: cùng logic cột "Cảnh báo" trong Sheet, hạn lấy từ settings.
+export function currentDelay(c: Candidate, today: Date, s: AlertSettings = ALERT_DEFAULTS): Delay | null {
+  if (!c.code || NO_ALERT_STATUSES.has(c.status) || c.submitDate) return null;
   const t = startOfDay(today);
   if (c.minutesDate) {
     const due = addWorkdays(c.minutesDate, s.submitWorkdays);
-    if (t > due) return `PNS trễ trình ${workdaysBetween(due, t)} ngày làm việc`;
-    return '';
+    return t > due ? { type: 'submit', days: workdaysBetween(due, t) } : null;
   }
   if (c.interviewDate) {
     const due = addDays(c.interviewDate, s.minutesDays);
-    if (t > due) return `BP trễ biên bản ${daysBetween(due, t)} ngày`;
-    return '';
+    return t > due ? { type: 'minutes', days: daysBetween(due, t) } : null;
   }
   if (c.applyDate) {
     const due = addDays(c.applyDate, s.interviewDays);
-    if (t > due) return `Trễ phỏng vấn ${daysBetween(due, t)} ngày`;
+    if (t > due) return { type: 'interview', days: daysBetween(due, t) };
   }
-  return '';
+  return null;
+}
+
+export function computeAlert(c: Candidate, today: Date, s: AlertSettings = ALERT_DEFAULTS): string {
+  const d = currentDelay(c, today, s);
+  if (!d) return '';
+  if (d.type === 'submit') return `PNS trễ trình ${d.days} ngày làm việc`;
+  if (d.type === 'minutes') return `BP trễ biên bản ${d.days} ngày`;
+  return `Trễ phỏng vấn ${d.days} ngày`;
+}
+
+// "Hôm nay" theo giờ Việt Nam, không phụ thuộc múi giờ máy chủ (Vercel chạy UTC).
+export function todayVN(now: Date = new Date()): Date {
+  const [y, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(now).split('-').map(Number);
+  return new Date(y, m - 1, d);
 }
 
 export function addDays(d: Date, n: number): Date {

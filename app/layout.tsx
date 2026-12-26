@@ -5,7 +5,6 @@ import { OBJECTS, OBJECT_COLORS, OBJECT_LABELS } from '../lib/domain';
 import { SLUG } from '../lib/params';
 import { getCurrentUser } from '../lib/auth';
 import { canSeeAll } from '../lib/rbac';
-import { getSnapshot } from '../lib/store';
 import { logoutAction } from './logout-action';
 import { Dancing_Script } from 'next/font/google';
 
@@ -17,7 +16,6 @@ export const dynamic = 'force-dynamic';
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const user = await getCurrentUser();
-  const snap = await getSnapshot();
   return (
     <html lang="vi">
       <body>
@@ -52,7 +50,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           )}
         </header>
         <main className="wrap">
-          {snap.isSample && <div className="banner">Đang dùng dữ liệu mẫu giả lập, chưa kết nối Google Sheet.</div>}
+          {!process.env.POSTGRES_URL && <div className="banner">Đang dùng dữ liệu mẫu giả lập, chưa kết nối Google Sheet.</div>}
           {user && !canSeeAll(user) && user.departments.length === 0 && (
             <div className="banner">Tài khoản chưa được gán bộ phận nào. Liên hệ Admin.</div>
           )}

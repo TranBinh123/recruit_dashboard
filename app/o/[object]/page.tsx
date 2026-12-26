@@ -10,9 +10,11 @@ import { OBJECT_COLORS, OBJECT_LABELS, FUNNEL } from '../../../lib/domain';
 import { getAlertSettings } from '../../../lib/settings';
 import { objectFromSlug, SLUG, filtersFromParams, stageFromParam, Raw } from '../../../lib/params';
 import { applyFilters, funnel, kpis, timeSeries, countBy, byPosition, calendar, keyMetrics, delayed, positionLabels } from '../../../lib/stats';
-import { reachedStage, stageIndex, startOfDay } from '../../../lib/candidate';
+import { reachedStage, stageIndex, todayVN } from '../../../lib/candidate';
 import { recordAudit } from '../../../lib/audit';
 import { fmtDate, fmtDateTime, fmtInt, fmtPct, fmtDays, withParams } from '../../../lib/format';
+import { lateQuery, lateReport } from '../../../lib/late';
+import { LateStats } from '../../../components/LateStats';
 import { FilterBar } from '../../../components/FilterBar';
 import { TimeChart, SourceDonut } from '../../../components/Charts';
 
@@ -28,7 +30,7 @@ export default async function ObjectDashboard({ params, searchParams }: { params
   if (!object) notFound();
   const color = OBJECT_COLORS[object];
   const snap = await getSnapshot();
-  const today = startOfDay(new Date());
+  const today = todayVN();
 
   const scoped = scopeCandidates(user, snap.candidates).filter((c) => c.object === object);
   const f = filtersFromParams(sp, object);
@@ -43,7 +45,10 @@ export default async function ObjectDashboard({ params, searchParams }: { params
   const positions = byPosition(list);
   const cal = calendar(list);
   const m = keyMetrics(list);
-  const late = delayed(list, today, await getAlertSettings());
+  const settings = await getAlertSettings();
+  const late = delayed(list, today, settings);
+  const lateQ = lateQuery(sp);
+  const report = lateReport(list, today, settings, lateQ);
   const stage = stageFromParam(Array.isArray(sp.stage) ? sp.stage[0] : sp.stage);
   const stageNames = stage
     ? list.filter((c) => stageIndex(reachedStage(c)) >= stageIndex(stage)).sort((a, b) => a.name.localeCompare(b.name, 'vi'))
@@ -71,7 +76,7 @@ export default async function ObjectDashboard({ params, searchParams }: { params
         basePath={path}
         values={{ from: sp.from as string, to: sp.to as string, department: sp.department as string, position: sp.position as string, source: sp.source as string }}
         options={options}
-        hidden={{ stage: stage }}
+        hidden={{ stage: stage, ltype: lateQ.type }}
       />
 
       <div className="grid-kpi">
@@ -186,6 +191,8 @@ export default async function ObjectDashboard({ params, searchParams }: { params
           ) : <div className="empty">Không có hồ sơ trễ</div>}
         </section>
       </div>
+      <LateStats report={report} query={lateQ} path={path} params={sp} slug={slug} />
+
       <section className="card" style={{ marginTop: 14 }}>
         <SectionTitle icon={FileText}>Biên bản phỏng vấn</SectionTitle>
         <p className="hint">Chỗ dành sẵn cho tính năng ghi biên bản bằng giọng nói. Nội dung sẽ làm sau.</p>
