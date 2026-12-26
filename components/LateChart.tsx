@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { LinkPending } from './LinkPending';
+import { chartMotion } from './chartMotion';
 
 export interface LateSlice {
   type: string;
@@ -15,7 +16,7 @@ export interface LateSlice {
 
 const MAX_DEPTS = 8;
 
-function Detail({ active, payload }: { active?: boolean; payload?: { payload: LateSlice }[] }) {
+function Detail({ active, payload }: { active?: boolean; payload?: { payload: Pick<LateSlice, 'label' | 'count' | 'depts'> }[] }) {
   const s = active ? payload?.[0]?.payload : undefined;
   if (!s) return null;
   const rest = (s.depts?.length ?? 0) - MAX_DEPTS;
@@ -31,6 +32,8 @@ function Detail({ active, payload }: { active?: boolean; payload?: { payload: La
 // Biểu đồ tròn: rê chuột (hoặc chạm) để xem số lượng; bấm chú thích để lọc danh sách bên dưới.
 export function LateChart({ slices, late, total }: { slices: LateSlice[]; late: number; total: number }) {
   if (!late) return <div className="empty">Không có hồ sơ trễ hạn</div>;
+  // Bỏ href/active khỏi dữ liệu biểu đồ để bấm lọc không làm vòng tròn chạy lại
+  const data = slices.map(({ type, label, count, depts, color }) => ({ type, label, count, depts, color }));
   return (
     <div className="late-chart">
       <div className="late-donut">
@@ -40,10 +43,10 @@ export function LateChart({ slices, late, total }: { slices: LateSlice[]; late: 
         </div>
         <ResponsiveContainer>
           <PieChart>
-            <Pie data={slices} dataKey="count" nameKey="label" innerRadius={62} outerRadius={95} paddingAngle={2} isAnimationActive={false}>
+            <Pie data={data} dataKey="count" nameKey="label" innerRadius={62} outerRadius={95} paddingAngle={2} {...chartMotion()}>
               {slices.map((s) => <Cell key={s.type} fill={s.color} />)}
             </Pie>
-            <Tooltip content={<Detail />} wrapperStyle={{ zIndex: 5 }} />
+            <Tooltip animationDuration={120} content={<Detail />} wrapperStyle={{ zIndex: 5 }} />
           </PieChart>
         </ResponsiveContainer>
       </div>

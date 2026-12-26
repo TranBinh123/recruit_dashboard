@@ -29,7 +29,7 @@ export function InterviewCalendar({ days, today, path, params }: {
         <Link className="btn ghost" scroll={false} href={go(1)} aria-label="Tháng sau">→<LinkPending /></Link>
       </div>
       <p className="hint">{total ? `${total} lượt phỏng vấn trong tháng. Rê chuột hoặc chạm vào ngày tô vàng để xem ứng viên.` : 'Tháng này chưa có lịch phỏng vấn.'}</p>
-      <div className="cal">
+      <div className="cal" key={prefix}>
         {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d) => <div key={d} className="cal-dow">{d}</div>)}
         {monthCells(year, month).map((day, i) => {
           if (!day) return <div key={i} />;
