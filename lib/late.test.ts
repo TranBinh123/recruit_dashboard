@@ -51,6 +51,7 @@ test('chỉ đếm hồ sơ đang trễ; các giai đoạn cộng lại bằng t
   const r = lateReport(LIST, TODAY, S, lateQuery({}));
   assert.deepEqual([r.total, r.late, r.matched], [4, 2, 2]);
   assert.deepEqual(r.byType.map((t) => t.count), [1, 1, 0]);
+  assert.deepEqual(r.byType.map((t) => t.depts), [[['Phòng B', 1]], [['Phòng A', 1]], []]);
   assert.deepEqual(r.rows.map((x) => x.candidate.code), ['B', 'A']); // trễ lâu nhất lên đầu
 
   for (const t of r.byType) {

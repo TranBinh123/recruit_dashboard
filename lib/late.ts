@@ -2,7 +2,7 @@
 import { Candidate, Delay, LateType, currentDelay } from './candidate';
 import { AlertSettings } from './domain';
 import { Raw, filtersFromParams, objectFromSlug } from './params';
-import { applyFilters, toIso } from './stats';
+import { applyFilters, countBy, toIso } from './stats';
 import { CurrentUser, scopeCandidates } from './rbac';
 
 export const LATE_PAGE_SIZE = 50;
@@ -40,8 +40,9 @@ export function lateReport(list: Candidate[], today: Date, settings: AlertSettin
   });
 
   const byType = LATE_TYPE_KEYS.map((type) => {
-    const days = late.filter((r) => r.delay.type === type).map((r) => r.delay.days);
-    return { type, count: days.length, avgDays: days.length ? days.reduce((a, b) => a + b, 0) / days.length : null };
+    const of = late.filter((r) => r.delay.type === type);
+    const depts = countBy(of.map((r) => r.candidate), (c) => c.department).map((d): [string, number] => [d.label, d.count]);
+    return { type, count: of.length, avgDays: of.length ? of.reduce((a, r) => a + r.delay.days, 0) / of.length : null, depts };
   });
 
   const rows = late

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Candidate, computeAlert, parseDate } from './candidate';
-import { funnel, kpis, keyMetrics, byPosition, timeSeries, applyFilters, monthCells } from './stats';
+import { funnel, kpis, keyMetrics, byPosition, timeSeries, applyFilters, monthCells, calendar } from './stats';
 import { rowsToCandidates, missingColumns, COLUMN_MAP } from './sheetMapping';
 import { scopeCandidates, CurrentUser } from './rbac';
 
@@ -138,4 +138,10 @@ test('lịch tháng bắt đầu từ thứ Hai, đúng số ngày', () => {
   assert.deepEqual(dec.slice(0, 2), [null, 1]);
   assert.equal(dec.filter(Boolean).length, 31);
   assert.equal(monthCells(2027, 1).filter(Boolean).length, 28);
+});
+
+test('lịch gom tên và bộ phận theo ngày phỏng vấn', () => {
+  const c = calendar([cand({ code: 'A', name: 'An', interviewDate: D(2026, 12, 3) }), cand({ code: 'B', name: 'Bình', department: 'Phòng B', interviewDate: D(2026, 12, 3) }), cand({})]);
+  assert.equal(c.length, 1);
+  assert.deepEqual(c[0].people.map((p) => `${p.name} - ${p.department}`), ['An - Phòng A', 'Bình - Phòng B']);
 });

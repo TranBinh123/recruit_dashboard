@@ -106,13 +106,13 @@ export function byPosition(list: Candidate[]) {
 }
 
 export function calendar(list: Candidate[]) {
-  const m = new Map<string, { date: string; count: number; codes: string[] }>();
+  const m = new Map<string, { date: string; count: number; people: { code: string; name: string; department: string }[] }>();
   for (const c of list) {
     if (!c.interviewDate) continue;
     const date = toIso(c.interviewDate);
-    const e = m.get(date) ?? { date, count: 0, codes: [] };
+    const e = m.get(date) ?? { date, count: 0, people: [] };
     e.count++;
-    e.codes.push(c.code);
+    e.people.push({ code: c.code, name: c.name, department: c.department });
     m.set(date, e);
   }
   return [...m.values()].sort((a, b) => a.date.localeCompare(b.date));

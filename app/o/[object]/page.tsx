@@ -1,9 +1,9 @@
 import { notFound } from 'next/navigation';
-import { Briefcase, Building2, CalendarDays, FileText, Filter, Gauge, Share2, TrendingUp, Users } from 'lucide-react';
+import { AlarmClock, Briefcase, Building2, CalendarDays, FileText, Filter, Gauge, Share2, TrendingUp, Users } from 'lucide-react';
 import { SectionTitle } from '../../../components/SectionTitle';
 import Link from 'next/link';
 import { getCurrentUser } from '../../../lib/auth';
-import { scopeCandidates } from '../../../lib/rbac';
+import { scopeCandidates, canSeeAll } from '../../../lib/rbac';
 import { getSnapshot } from '../../../lib/store';
 import type { CSSProperties } from 'react';
 import { OBJECT_COLORS, OBJECT_LABELS, FUNNEL } from '../../../lib/domain';
@@ -12,14 +12,16 @@ import { objectFromSlug, SLUG, filtersFromParams, stageFromParam, Raw } from '..
 import { applyFilters, funnel, kpis, timeSeries, countBy, byPosition, calendar, keyMetrics, positionLabels } from '../../../lib/stats';
 import { reachedStage, stageIndex, todayVN } from '../../../lib/candidate';
 import { recordAudit } from '../../../lib/audit';
-import { fmtDate, fmtDateTime, fmtInt, fmtPct, fmtDays, withParams } from '../../../lib/format';
-import { lateQuery, lateReport } from '../../../lib/late';
+import { fmtDateTime, fmtInt, fmtPct, fmtDays, withParams } from '../../../lib/format';
+import { lateQuery, lateReport, LATE_TYPE_LABELS } from '../../../lib/late';
 import { LateStats } from '../../../components/LateStats';
+import { LateChart } from '../../../components/LateChart';
 import { InterviewCalendar } from '../../../components/InterviewCalendar';
 import { FilterBar } from '../../../components/FilterBar';
 import { TimeChart, SourceDonut } from '../../../components/Charts';
 
 export const dynamic = 'force-dynamic';
+const LATE_COLORS = { interview: '#d97706', minutes: '#7c3aed', submit: '#dc2626' };
 
 export default async function ObjectDashboard({ params, searchParams }: { params: Promise<{ object: string }>; searchParams: Promise<Raw> }) {
   const { object: slug } = await params;
@@ -49,6 +51,17 @@ export default async function ObjectDashboard({ params, searchParams }: { params
   const settings = await getAlertSettings();
   const lateQ = lateQuery(sp);
   const report = lateReport(list, today, settings, lateQ);
+  const path = `/o/${slug}`;
+  // Admin/HR xem thêm số theo bộ phận; tài khoản bộ phận chỉ xem số lượng
+  const slices = report.byType.map((t) => ({
+    type: t.type,
+    label: LATE_TYPE_LABELS[t.type].label,
+    count: t.count,
+    color: LATE_COLORS[t.type],
+    depts: canSeeAll(user) ? t.depts : undefined,
+    href: withParams(path, sp, { ltype: lateQ.type === t.type ? undefined : t.type, lpage: undefined }),
+    active: lateQ.type === t.type,
+  }));
   const stage = stageFromParam(Array.isArray(sp.stage) ? sp.stage[0] : sp.stage);
   const stageNames = stage
     ? list.filter((c) => stageIndex(reachedStage(c)) >= stageIndex(stage)).sort((a, b) => a.name.localeCompare(b.name, 'vi'))
@@ -59,7 +72,6 @@ export default async function ObjectDashboard({ params, searchParams }: { params
     positions: [...positionLabels(scoped).values()].sort((a, b) => a.localeCompare(b, 'vi')),
     sources: [...new Set(scoped.map((c) => c.source).filter(Boolean))].sort(),
   };
-  const path = `/o/${slug}`;
   const style = { ['--obj' as string]: color } as CSSProperties;
   const maxFun = Math.max(1, ...fun.map((x) => x.count));
   const maxDept = Math.max(1, ...depts.map((x) => x.count));
@@ -142,23 +154,8 @@ export default async function ObjectDashboard({ params, searchParams }: { params
           <SourceDonut data={sources} />
         </section>
         <section className="card">
-          <SectionTitle icon={CalendarDays}>Lịch phỏng vấn</SectionTitle>
-          <p className="hint">Số ứng viên theo ngày phỏng vấn.</p>
-          {cal.length ? (
-            <div className="table-wrap" style={{ maxHeight: 240 }}>
-              <table>
-                <thead><tr><th>Ngày PV</th><th>Số ứng viên</th></tr></thead>
-                <tbody>
-                  {cal.map((r) => (
-                    <tr key={r.date}>
-                      <td>{fmtDate(parseIso(r.date))}</td>
-                      <td>{r.count}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : <div className="empty">Chưa có lịch phỏng vấn</div>}
+          <SectionTitle icon={CalendarDays}>Lịch tháng</SectionTitle>
+          <InterviewCalendar days={cal} today={today} path={path} params={sp} />
         </section>
       </div>
 
@@ -170,9 +167,9 @@ export default async function ObjectDashboard({ params, searchParams }: { params
             <Kpi label="Tỷ lệ nhận việc" value={fmtPct(m.acceptanceRate)} sub="Nhận việc / (nhận việc + không nhận việc)" />
           </div>
         </section>
-        <section className="card">
-          <SectionTitle icon={CalendarDays}>Lịch tháng</SectionTitle>
-          <InterviewCalendar days={cal} today={today} path={path} params={sp} />
+        <section className="card late-card">
+          <SectionTitle icon={AlarmClock}>Hồ sơ trễ hạn</SectionTitle>
+          <LateChart slices={slices} late={report.late} total={report.total} />
         </section>
       </div>
 
@@ -185,11 +182,6 @@ export default async function ObjectDashboard({ params, searchParams }: { params
       </section>
     </div>
   );
-}
-
-function parseIso(iso: string): Date {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d);
 }
 
 function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
