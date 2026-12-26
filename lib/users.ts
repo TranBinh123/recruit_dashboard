@@ -2,6 +2,10 @@
 import { pool } from './db';
 import { Role } from './rbac';
 
+// Sai mật khẩu nhiều lần chỉ khóa đăng nhập bằng mật khẩu, và tự hết sau ngần này phút.
+export const LOCK_MINUTES = 15;
+export const LOCKED_SQL = `COALESCE(locked_at > now() - interval '${LOCK_MINUTES} minutes', false)`;
+
 export interface AppUser {
   email: string; // ID đăng nhập (tên tài khoản hoặc email)
   role: Role;
@@ -13,7 +17,7 @@ export interface AppUser {
 export async function listUsers(): Promise<AppUser[]> {
   if (!process.env.POSTGRES_URL) return [];
   const { rows } = await pool.query<AppUser>(
-    `SELECT email, role, departments, active, locked_at IS NOT NULL AS locked
+    `SELECT email, role, departments, active, ${LOCKED_SQL} AS locked
        FROM app_users ORDER BY role, email`,
   );
   return rows;

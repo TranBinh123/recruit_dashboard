@@ -42,6 +42,7 @@ lib/
 
 ## Quy tắc đã áp dụng
 
+- Sai mật khẩu 5 lần: khóa đăng nhập bằng mật khẩu trong 15 phút. Đăng nhập Google và phiên đang mở không bị ảnh hưởng. Bỏ chọn "Đang hoạt động" vẫn chặn mọi cách đăng nhập.
 - Phễu theo đối tượng: Cơ hữu có "Gửi offer"; Dịch vụ không có "Gửi offer"; Dịch vụ Tết bỏ "Đạt sàng lọc".
 - Trạng thái → mốc: xem `STATUS_STAGE` trong `lib/domain.ts`. Trạng thái không có trong bảng thì suy ra từ ngày.
 - "Hôm nay" khi tính trễ lấy theo giờ Việt Nam.

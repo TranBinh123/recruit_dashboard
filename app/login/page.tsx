@@ -38,7 +38,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
           </div>
         </div>
 
-        {sp.err && <div className="notice err">ID hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa.</div>}
+        {sp.err && <div className="notice err">ID hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa. Nếu vừa nhập sai nhiều lần, hãy thử lại sau 15 phút.</div>}
 
         <form action={loginWithPassword}>
           <label className="login-label" htmlFor="login-id">ID đăng nhập</label>
